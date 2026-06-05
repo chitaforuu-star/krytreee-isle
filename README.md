@@ -41,15 +41,13 @@ You can change:
 
 Price is shown on the site as `From USD XX`.
 
-## Configure Formspree
+## Order form
 
-Create a `.env.local` file from `.env.example` and add your Formspree endpoint:
+The order form currently uses `mailto:` and opens the customer&apos;s default mail client.
 
-```bash
-NEXT_PUBLIC_FORMSPREE_ENDPOINT=https://formspree.io/f/your-form-id
-```
+Order requests are sent to:
 
-If this variable is empty, the order page stays available and shows `Order form is not configured yet.`
+`krytreee@outlook.com`
 
 ## Deploy to Vercel
 
@@ -62,9 +60,7 @@ Deployment steps:
 1. Push this project to GitHub.
 2. Import the repository into Vercel.
 3. Set the Framework Preset to `Next.js`.
-4. In Vercel Dashboard, open `Project Settings -> Environment Variables`.
-5. Add `NEXT_PUBLIC_FORMSPREE_ENDPOINT` and paste your Formspree endpoint value.
-6. Redeploy or deploy the project.
+4. Deploy the project.
 
 ## Project structure
 

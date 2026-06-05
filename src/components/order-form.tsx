@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent } from "react";
 import { contact } from "@/data/contact";
 
 type OrderFormProps = {
@@ -9,11 +9,6 @@ type OrderFormProps = {
 };
 
 export function OrderForm({ productName, price }: OrderFormProps) {
-  const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">(
-    "idle",
-  );
-  const endpoint = process.env.NEXT_PUBLIC_FORMSPREE_ENDPOINT;
-
   function getFieldValue(formData: FormData, key: string) {
     const value = formData.get(key);
     return typeof value === "string" ? value : "";
@@ -35,43 +30,11 @@ export function OrderForm({ productName, price }: OrderFormProps) {
     return `mailto:${contact.emailAddress}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   }
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
-
-    if (!endpoint) {
-      window.location.href = buildMailtoUrl(formData);
-      return;
-    }
-
-    setStatus("submitting");
-
-    try {
-      const response = await fetch(endpoint, {
-        method: "POST",
-        body: formData,
-        headers: { Accept: "application/json" },
-      });
-
-      setStatus(response.ok ? "success" : "error");
-      if (response.ok) {
-        event.currentTarget.reset();
-      }
-    } catch {
-      setStatus("error");
-    }
-  }
-
-  if (status === "success") {
-    return (
-      <div className="rounded-[8px] border border-stone-200 bg-[#faf9f4] p-6">
-        <h1 className="text-3xl font-semibold">Thank you.</h1>
-        <p className="mt-4 text-base leading-7 text-stone-600">
-          I&apos;ll confirm shipping fee and payment details by email or
-          WhatsApp.
-        </p>
-      </div>
-    );
+    const mailtoUrl = buildMailtoUrl(formData);
+    window.location.href = mailtoUrl;
   }
 
   return (
@@ -161,17 +124,10 @@ export function OrderForm({ productName, price }: OrderFormProps) {
 
         <button
           type="submit"
-          disabled={status === "submitting"}
-          className="rounded-[8px] bg-stone-950 px-6 py-4 text-sm font-semibold text-white disabled:bg-stone-400"
+          className="rounded-[8px] bg-stone-950 px-6 py-4 text-sm font-semibold text-white"
         >
-          {status === "submitting" ? "Submitting..." : "Submit Order Request"}
+          Submit Order Request
         </button>
-
-        {status === "error" ? (
-          <p className="text-sm leading-6 text-stone-600">
-            The order request could not be sent. Please try again.
-          </p>
-        ) : null}
       </div>
     </form>
   );
