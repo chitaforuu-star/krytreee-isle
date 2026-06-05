@@ -5,7 +5,7 @@ const emailSubject = "Krytreee^isle Order Inquiry";
 export const siteConfig = {
   instagram: "https://www.instagram.com/krytreee/",
   tiktok: "https://www.tiktok.com/@krytreee",
-  email: "kkrytreee@outlook.com",
+  email: "krytreee@outlook.com",
   whatsapp: "https://wa.me/8613016000927",
 } as const;
 
