@@ -21,6 +21,12 @@ export const contact = {
 
 export const contactLinks = [
   {
+    id: "whatsapp",
+    label: "WhatsApp",
+    href: contact.whatsappUrl,
+    newTab: true,
+  },
+  {
     id: "instagram",
     label: "Instagram",
     href: contact.instagramUrl,
@@ -30,12 +36,6 @@ export const contactLinks = [
     id: "tiktok",
     label: "TikTok",
     href: siteConfig.tiktok,
-    newTab: true,
-  },
-  {
-    id: "whatsapp",
-    label: "WhatsApp",
-    href: contact.whatsappUrl,
     newTab: true,
   },
   {

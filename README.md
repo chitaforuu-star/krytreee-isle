@@ -43,11 +43,11 @@ Price is shown on the site as `From USD XX`.
 
 ## Order form
 
-The order form currently uses `mailto:` and opens the customer&apos;s default mail client.
+The order form currently opens WhatsApp with a prefilled order message.
 
 Order requests are sent to:
 
-`krytreee@outlook.com`
+`https://wa.me/8613016000927`
 
 ## Deploy to Vercel
 

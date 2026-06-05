@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent } from "react";
+import { useMemo, useState } from "react";
 import { contact } from "@/data/contact";
 
 type OrderFormProps = {
@@ -9,39 +9,35 @@ type OrderFormProps = {
 };
 
 export function OrderForm({ productName, price }: OrderFormProps) {
-  function getFieldValue(formData: FormData, key: string) {
-    const value = formData.get(key);
-    return typeof value === "string" ? value : "";
-  }
+  const [customerName, setCustomerName] = useState("");
+  const [email, setEmail] = useState("");
+  const [country, setCountry] = useState("");
+  const [postalCode, setPostalCode] = useState("");
+  const [quantity, setQuantity] = useState("1");
+  const [message, setMessage] = useState("");
 
-  function buildMailtoUrl(formData: FormData) {
-    const subject = `Order Request - ${getFieldValue(formData, "Product Name")}`;
-    const body = [
-      `Product: ${getFieldValue(formData, "Product Name")}`,
-      `Price: ${getFieldValue(formData, "Price")}`,
-      `Customer Name: ${getFieldValue(formData, "Customer Name")}`,
-      `Email: ${getFieldValue(formData, "Email")}`,
-      `Country: ${getFieldValue(formData, "Country")}`,
-      `Postal Code: ${getFieldValue(formData, "Postal Code")}`,
-      `Quantity: ${getFieldValue(formData, "Quantity")}`,
-      `Message: ${getFieldValue(formData, "Message")}`,
+  const whatsappUrl = useMemo(() => {
+    const text = [
+      "Hi Krytreee^isle,",
+      "",
+      "I'd like to order:",
+      "",
+      `Product: ${productName}`,
+      `Quantity: ${quantity}`,
+      "",
+      `Country: ${country}`,
+      `Postal Code: ${postalCode}`,
+      "",
+      `Message: ${message}`,
+      "",
+      "Thank you.",
     ].join("\n");
 
-    return `mailto:${contact.emailAddress}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  }
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    const mailtoUrl = buildMailtoUrl(formData);
-    window.location.href = mailtoUrl;
-  }
+    return `https://wa.me/${contact.whatsappNumber}?text=${encodeURIComponent(text)}`;
+  }, [country, message, postalCode, productName, quantity]);
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="rounded-[8px] border border-stone-200 bg-[#faf9f4] p-5 sm:p-6"
-    >
+    <form className="rounded-[8px] border border-stone-200 bg-[#faf9f4] p-5 sm:p-6">
       <div className="grid gap-5">
         <label className="grid gap-2 text-sm font-semibold">
           Product Name
@@ -68,7 +64,8 @@ export function OrderForm({ productName, price }: OrderFormProps) {
             Customer Name
             <input
               name="Customer Name"
-              required
+              value={customerName}
+              onChange={(event) => setCustomerName(event.target.value)}
               className="rounded-[8px] border border-stone-300 bg-[#fcfbf7] px-4 py-3 font-normal text-stone-900"
             />
           </label>
@@ -77,7 +74,8 @@ export function OrderForm({ productName, price }: OrderFormProps) {
             <input
               name="Email"
               type="email"
-              required
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
               className="rounded-[8px] border border-stone-300 bg-[#fcfbf7] px-4 py-3 font-normal text-stone-900"
             />
           </label>
@@ -88,7 +86,8 @@ export function OrderForm({ productName, price }: OrderFormProps) {
             Country
             <input
               name="Country"
-              required
+              value={country}
+              onChange={(event) => setCountry(event.target.value)}
               className="rounded-[8px] border border-stone-300 bg-[#fcfbf7] px-4 py-3 font-normal text-stone-900"
             />
           </label>
@@ -96,7 +95,8 @@ export function OrderForm({ productName, price }: OrderFormProps) {
             Postal Code
             <input
               name="Postal Code"
-              required
+              value={postalCode}
+              onChange={(event) => setPostalCode(event.target.value)}
               className="rounded-[8px] border border-stone-300 bg-[#fcfbf7] px-4 py-3 font-normal text-stone-900"
             />
           </label>
@@ -106,8 +106,8 @@ export function OrderForm({ productName, price }: OrderFormProps) {
               name="Quantity"
               type="number"
               min="1"
-              defaultValue="1"
-              required
+              value={quantity}
+              onChange={(event) => setQuantity(event.target.value)}
               className="rounded-[8px] border border-stone-300 bg-[#fcfbf7] px-4 py-3 font-normal text-stone-900"
             />
           </label>
@@ -118,16 +118,20 @@ export function OrderForm({ productName, price }: OrderFormProps) {
           <textarea
             name="Message"
             rows={5}
+            value={message}
+            onChange={(event) => setMessage(event.target.value)}
             className="rounded-[8px] border border-stone-300 bg-[#fcfbf7] px-4 py-3 font-normal text-stone-900"
           />
         </label>
 
-        <button
-          type="submit"
-          className="rounded-[8px] bg-stone-950 px-6 py-4 text-sm font-semibold text-white"
+        <a
+          href={whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center justify-center rounded-[8px] bg-stone-950 px-6 py-4 text-sm font-semibold text-white"
         >
-          Submit Order Request
-        </button>
+          Order via WhatsApp
+        </a>
       </div>
     </form>
   );
