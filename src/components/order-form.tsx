@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { contact } from "@/data/contact";
 
 type OrderFormProps = {
   productName: string;
@@ -12,18 +13,38 @@ export function OrderForm({ productName, price }: OrderFormProps) {
     "idle",
   );
   const endpoint = process.env.NEXT_PUBLIC_FORMSPREE_ENDPOINT;
-  const isConfigured = Boolean(endpoint);
+
+  function getFieldValue(formData: FormData, key: string) {
+    const value = formData.get(key);
+    return typeof value === "string" ? value : "";
+  }
+
+  function buildMailtoUrl(formData: FormData) {
+    const subject = `Order Request - ${getFieldValue(formData, "Product Name")}`;
+    const body = [
+      `Product: ${getFieldValue(formData, "Product Name")}`,
+      `Price: ${getFieldValue(formData, "Price")}`,
+      `Customer Name: ${getFieldValue(formData, "Customer Name")}`,
+      `Email: ${getFieldValue(formData, "Email")}`,
+      `Country: ${getFieldValue(formData, "Country")}`,
+      `Postal Code: ${getFieldValue(formData, "Postal Code")}`,
+      `Quantity: ${getFieldValue(formData, "Quantity")}`,
+      `Message: ${getFieldValue(formData, "Message")}`,
+    ].join("\n");
+
+    return `mailto:${contact.emailAddress}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const formData = new FormData(event.currentTarget);
 
     if (!endpoint) {
-      setStatus("error");
+      window.location.href = buildMailtoUrl(formData);
       return;
     }
 
     setStatus("submitting");
-    const formData = new FormData(event.currentTarget);
 
     try {
       const response = await fetch(endpoint, {
@@ -140,19 +161,13 @@ export function OrderForm({ productName, price }: OrderFormProps) {
 
         <button
           type="submit"
-          disabled={status === "submitting" || !isConfigured}
+          disabled={status === "submitting"}
           className="rounded-[8px] bg-stone-950 px-6 py-4 text-sm font-semibold text-white disabled:bg-stone-400"
         >
           {status === "submitting" ? "Submitting..." : "Submit Order Request"}
         </button>
 
-        {!isConfigured ? (
-          <p className="text-sm leading-6 text-stone-600">
-            Order form is not configured yet.
-          </p>
-        ) : null}
-
-        {status === "error" && isConfigured ? (
+        {status === "error" ? (
           <p className="text-sm leading-6 text-stone-600">
             The order request could not be sent. Please try again.
           </p>
