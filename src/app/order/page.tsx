@@ -1,26 +1,22 @@
+import type { Metadata } from "next";
+
 import { SiteFooter } from "@/components/site-footer";
 import { OrderForm } from "@/components/order-form";
-import { getProductBySlug } from "@/data/products";
 import { siteDescription, siteName } from "@/data/site";
+import { PAYPAL_PRODUCT } from "@/lib/paypal-product";
+import { getPaypalEnv } from "@/lib/paypal-server";
 
-type PageProps = {
-  searchParams: Promise<{ product?: string }>;
-};
-
-export const metadata = {
+export const metadata: Metadata = {
   title: siteName,
   description: siteDescription,
-  openGraph: {
-    title: siteName,
-    description: siteDescription,
-    siteName,
-    type: "website",
-  },
 };
 
-export default async function OrderPage({ searchParams }: PageProps) {
-  const { product: slug } = await searchParams;
-  const product = slug ? getProductBySlug(slug) : undefined;
+export default function OrderPage() {
+  const paypalEnvironment = getPaypalEnv() === "live" ? "live" : "sandbox";
+  const environmentNote =
+    paypalEnvironment === "sandbox"
+      ? "This is a sandbox test payment. No real money was charged."
+      : "Checkout is handled through PayPal with server-side amount verification.";
 
   return (
     <main className="min-h-screen bg-[#fcfbf7] text-stone-950">
@@ -28,13 +24,14 @@ export default async function OrderPage({ searchParams }: PageProps) {
         <div className="mb-6 space-y-3">
           <h1 className="text-3xl font-semibold sm:text-4xl">Order Form</h1>
           <p className="text-sm leading-6 text-stone-600">
-            Worldwide shipping available. Shipping fee will be confirmed after
-            order request.
+            Checkout is handled through PayPal with server-side amount
+            verification.
           </p>
+          <p className="text-xs leading-5 text-stone-500">{environmentNote}</p>
         </div>
         <OrderForm
-          productName={product?.name ?? ""}
-          price={product ? `From ${product.currency} ${product.priceFrom}` : ""}
+          productName={PAYPAL_PRODUCT.name}
+          paypalEnvironment={paypalEnvironment}
         />
       </section>
 
