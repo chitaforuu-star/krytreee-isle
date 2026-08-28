@@ -30,6 +30,10 @@ export async function GET() {
   return NextResponse.json({
     hasClientId: Boolean(process.env.PAYPAL_CLIENT_ID?.trim()),
     hasClientSecret: Boolean(process.env.PAYPAL_CLIENT_SECRET?.trim()),
+    hasSupabaseUrl: Boolean(process.env.SUPABASE_URL?.trim()),
+    hasSupabaseServiceRoleKey: Boolean(
+      process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()
+    ),
     paypalEnv: getPaypalEnv(),
     vercelEnv: getVercelEnv(),
   });
