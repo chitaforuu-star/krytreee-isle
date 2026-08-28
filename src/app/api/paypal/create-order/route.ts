@@ -23,9 +23,16 @@ export async function POST(request: Request) {
       );
     }
 
-    const origin = new URL(request.url).origin;
+    const developmentOrigin =
+      process.env.NODE_ENV === "production"
+        ? undefined
+        : new URL(request.url).origin;
     const internalOrderId = randomUUID();
-    const order = await createPaypalOrder({ quantity, origin, internalOrderId });
+    const order = await createPaypalOrder({
+      quantity,
+      internalOrderId,
+      developmentOrigin,
+    });
     const existing = await getOrderByPayPalOrderId(order.id);
 
     if (!existing) {

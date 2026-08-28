@@ -37,3 +37,12 @@ create index if not exists paypal_webhook_events_event_type_idx
   on public.paypal_webhook_events (event_type);
 create index if not exists paypal_webhook_events_processed_at_idx
   on public.paypal_webhook_events (processed_at desc);
+
+alter table public.orders enable row level security;
+alter table public.paypal_webhook_events enable row level security;
+
+revoke all privileges on table public.orders from public, anon, authenticated;
+revoke all privileges on table public.paypal_webhook_events from public, anon, authenticated;
+
+grant select, insert, update, delete on table public.orders to service_role;
+grant select, insert, update, delete on table public.paypal_webhook_events to service_role;

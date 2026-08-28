@@ -90,7 +90,11 @@ export async function POST(request: Request) {
     if (event.event_type !== "PAYMENT.CAPTURE.COMPLETED") {
       if (event.event_type === "PAYMENT.CAPTURE.DENIED" && orderId) {
         const existing = await getOrderByPayPalOrderId(orderId);
-        if (existing) {
+        if (
+          existing &&
+          (existing.paymentStatus === "CREATED" ||
+            existing.paymentStatus === "CAPTURE_FAILED")
+        ) {
           await upsertOrderRecord({
             ...existing,
             paymentStatus: "DENIED",

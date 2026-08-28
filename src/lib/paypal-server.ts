@@ -9,6 +9,7 @@ const PAYPAL_API_BASE_URLS = {
 } as const;
 
 const PAYPAL_FETCH_TIMEOUT_MS = 15_000;
+const LOCAL_DEVELOPMENT_HOSTS = new Set(["localhost", "127.0.0.1", "::1"]);
 
 export type PaypalOrderDetails = {
   id: string;
@@ -63,6 +64,51 @@ function getPaypalClientId() {
 
 function getPaypalClientSecret() {
   return process.env.PAYPAL_CLIENT_SECRET ?? "";
+}
+
+function normalizeSiteUrl(value: string, source: string) {
+  let url: URL;
+
+  try {
+    url = new URL(value);
+  } catch {
+    throw new Error(`${source} must be a valid absolute URL.`);
+  }
+
+  if (url.protocol !== "https:" && url.protocol !== "http:") {
+    throw new Error(`${source} must use HTTP or HTTPS.`);
+  }
+
+  if (url.username || url.password) {
+    throw new Error(`${source} must not include credentials.`);
+  }
+
+  if (process.env.NODE_ENV === "production" && url.protocol !== "https:") {
+    throw new Error("SITE_URL must use HTTPS in production.");
+  }
+
+  return url.origin;
+}
+
+function getCheckoutSiteUrl(developmentOrigin?: string) {
+  const configuredSiteUrl = process.env.SITE_URL?.trim();
+  if (configuredSiteUrl) {
+    return normalizeSiteUrl(configuredSiteUrl, "SITE_URL");
+  }
+
+  const vercelUrl = process.env.VERCEL_URL?.trim();
+  if (process.env.VERCEL_ENV === "preview" && vercelUrl) {
+    return normalizeSiteUrl(`https://${vercelUrl}`, "VERCEL_URL");
+  }
+
+  if (process.env.NODE_ENV !== "production" && developmentOrigin) {
+    const localUrl = new URL(developmentOrigin);
+    if (LOCAL_DEVELOPMENT_HOSTS.has(localUrl.hostname)) {
+      return normalizeSiteUrl(localUrl.origin, "local development origin");
+    }
+  }
+
+  throw new Error("SITE_URL must be configured for PayPal checkout.");
 }
 
 function formatMoney(value: number) {
@@ -182,11 +228,12 @@ async function paypalFetch<T>(
 
 export async function createPaypalOrder(input: {
   quantity: number;
-  origin: string;
   internalOrderId: string;
+  developmentOrigin?: string;
 }) {
   const accessToken = await getAccessToken();
   const amounts = getCheckoutAmounts(input.quantity);
+  const siteUrl = getCheckoutSiteUrl(input.developmentOrigin);
 
   const order = await paypalFetch<{
     id: string;
@@ -235,8 +282,8 @@ export async function createPaypalOrder(input: {
         user_action: "PAY_NOW",
         landing_page: "LOGIN",
         shipping_preference: "GET_FROM_FILE",
-        return_url: `${input.origin}/order/paypal/success`,
-        cancel_url: `${input.origin}/order/paypal/cancel`,
+        return_url: new URL("/order/paypal/success", `${siteUrl}/`).toString(),
+        cancel_url: new URL("/order/paypal/cancel", `${siteUrl}/`).toString(),
       },
     }),
   });
