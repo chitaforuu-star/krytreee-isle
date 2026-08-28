@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 
-import { buildCompletedOrderRecord, buildPendingOrderRecord, getInternalOrderIdFromCustomId, validateCompletedCapture } from "@/lib/paypal-fulfillment";
+import {
+  buildCompletedOrderRecord,
+  validateCompletedCapture,
+} from "@/lib/paypal-fulfillment";
 import {
   capturePaypalOrder,
   getPaypalOrderDetails,
@@ -8,7 +11,21 @@ import {
 import {
   getOrderByPayPalOrderId,
   upsertOrderRecord,
+  type PaypalOrderRecord,
 } from "@/lib/paypal-order-store";
+
+function toClientOrderResponse(record: PaypalOrderRecord) {
+  return {
+    internalOrderId: record.internalOrderId,
+    paymentStatus: record.paymentStatus,
+    productName: record.productName,
+    quantity: record.quantity,
+    itemSubtotal: record.itemSubtotal,
+    shippingAmount: record.shippingAmount,
+    totalAmount: record.totalAmount,
+    currency: record.currency,
+  };
+}
 
 export async function POST(request: Request) {
   try {
@@ -25,17 +42,24 @@ export async function POST(request: Request) {
     }
 
     const existing = await getOrderByPayPalOrderId(orderId);
-    if (existing?.paymentStatus === "COMPLETED") {
+    if (!existing) {
+      return NextResponse.json(
+        { error: "Order was not found or is not eligible for capture." },
+        { status: 404 }
+      );
+    }
+
+    if (existing.paymentStatus === "COMPLETED") {
       return NextResponse.json({
-        ...existing,
+        ...toClientOrderResponse(existing),
         alreadyProcessed: true,
       });
     }
 
-    if (existing && existing.paymentStatus !== "CREATED") {
+    if (existing.paymentStatus !== "CREATED") {
       return NextResponse.json(
         {
-          ...existing,
+          ...toClientOrderResponse(existing),
           alreadyProcessed: true,
           error: "This PayPal order has already been processed.",
         },
@@ -48,24 +72,15 @@ export async function POST(request: Request) {
     const captureDetails = capture.purchase_units?.[0]?.payments?.captures?.[0];
 
     if (captureStatus !== "COMPLETED") {
-      const fallbackRecord =
-        existing ??
-        buildPendingOrderRecord({
-          internalOrderId: "unknown",
-          paypalOrderId: orderId,
-          quantity: 1,
-          createdAt: new Date().toISOString(),
-        });
-
       const failedRecord = {
-        ...fallbackRecord,
+        ...existing,
         paymentStatus: captureStatus === "DENIED" ? "DENIED" : "CAPTURE_FAILED",
-        captureId: captureDetails?.id ?? fallbackRecord.captureId,
+        captureId: captureDetails?.id ?? existing.captureId,
         paypalCaptureAmount:
-          captureDetails?.amount?.value ?? fallbackRecord.paypalCaptureAmount,
+          captureDetails?.amount?.value ?? existing.paypalCaptureAmount,
         paypalCaptureCurrency:
           captureDetails?.amount?.currency_code ??
-          fallbackRecord.paypalCaptureCurrency,
+          existing.paypalCaptureCurrency,
         updatedAt: new Date().toISOString(),
       };
 
@@ -87,18 +102,10 @@ export async function POST(request: Request) {
     });
 
     if (!validation.ok) {
+      const failureStatus = validation.failureStatus;
       const failedRecord = await upsertOrderRecord({
-        ...(existing ??
-          buildPendingOrderRecord({
-            internalOrderId:
-              getInternalOrderIdFromCustomId(
-                orderDetails.purchase_units?.[0]?.custom_id
-              ) ?? orderId,
-            paypalOrderId: orderId,
-            quantity: validation.quantity,
-            createdAt: new Date().toISOString(),
-          })),
-        paymentStatus: "CAPTURE_MISMATCH",
+        ...existing,
+        paymentStatus: failureStatus,
         captureId: validation.captureId,
         paypalCaptureAmount: validation.paypalCaptureAmount,
         paypalCaptureCurrency: validation.paypalCaptureCurrency,
@@ -108,29 +115,23 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           error: validation.errorMessage,
-          paymentStatus: "CAPTURE_MISMATCH",
-          paypalOrderId: failedRecord.paypalOrderId,
-          captureId: failedRecord.captureId,
+          paymentStatus: failedRecord.paymentStatus,
         },
         { status: 409 }
       );
     }
 
-    const internalOrderId =
-      existing?.internalOrderId ||
-      getInternalOrderIdFromCustomId(orderDetails.purchase_units?.[0]?.custom_id) ||
-      orderId;
     const record = buildCompletedOrderRecord({
-      internalOrderId,
+      internalOrderId: existing.internalOrderId,
       details: orderDetails,
-      createdAt: existing?.createdAt ?? new Date().toISOString(),
+      createdAt: existing.createdAt,
       existing,
     });
 
     await upsertOrderRecord(record);
 
     return NextResponse.json({
-      ...record,
+      ...toClientOrderResponse(record),
       alreadyProcessed: false,
     });
   } catch (error) {

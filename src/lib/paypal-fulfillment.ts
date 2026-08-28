@@ -41,14 +41,15 @@ export function getInternalOrderIdFromCustomId(customId?: string) {
 }
 
 function normalizeShippingAddress(
-  address: ShippingAddress | null | undefined
+  address: ShippingAddress | null | undefined,
+  recipientName?: string | null
 ) {
   if (!address) {
     return null;
   }
 
   return {
-    name: address.name ?? null,
+    name: recipientName ?? address.name ?? null,
     address_line_1: address.address_line_1 ?? null,
     address_line_2: address.address_line_2 ?? null,
     admin_area_2: address.admin_area_2 ?? null,
@@ -56,6 +57,20 @@ function normalizeShippingAddress(
     postal_code: address.postal_code ?? null,
     country_code: address.country_code ?? null,
   };
+}
+
+function getFulfillmentShippingAddress(details: PaypalOrderDetails) {
+  const shipping = details.purchase_units?.[0]?.shipping;
+  return normalizeShippingAddress(shipping?.address, shipping?.name?.full_name);
+}
+
+function hasFulfillmentShippingAddress(address: ShippingAddress | null) {
+  return Boolean(
+    address?.name?.trim() &&
+      address.address_line_1?.trim() &&
+      address.admin_area_2?.trim() &&
+      address.country_code?.trim()
+  );
 }
 
 function formatBuyerName(details: PaypalOrderDetails) {
@@ -85,6 +100,7 @@ export function validateCompletedCapture(input: {
   const paypalCaptureCurrency = capture?.amount?.currency_code ?? null;
   const quantity = getOrderQuantity(input.details);
   const expectedAmounts = calculateCheckoutAmounts(quantity);
+  const shippingAddress = getFulfillmentShippingAddress(input.details);
 
   if (!input.existing) {
     return {
@@ -95,6 +111,7 @@ export function validateCompletedCapture(input: {
       paypalCaptureCurrency,
       quantity,
       expectedAmounts,
+      failureStatus: "CAPTURE_MISMATCH" as const,
     };
   }
 
@@ -107,6 +124,7 @@ export function validateCompletedCapture(input: {
       paypalCaptureCurrency,
       quantity,
       expectedAmounts,
+      failureStatus: "CAPTURE_MISMATCH" as const,
     };
   }
 
@@ -119,6 +137,7 @@ export function validateCompletedCapture(input: {
       paypalCaptureCurrency,
       quantity,
       expectedAmounts,
+      failureStatus: "CAPTURE_MISMATCH" as const,
     };
   }
 
@@ -131,6 +150,7 @@ export function validateCompletedCapture(input: {
       paypalCaptureCurrency,
       quantity,
       expectedAmounts,
+      failureStatus: "CAPTURE_MISMATCH" as const,
     };
   }
 
@@ -143,6 +163,7 @@ export function validateCompletedCapture(input: {
       paypalCaptureCurrency,
       quantity,
       expectedAmounts,
+      failureStatus: "CAPTURE_MISMATCH" as const,
     };
   }
 
@@ -155,6 +176,21 @@ export function validateCompletedCapture(input: {
       paypalCaptureCurrency,
       quantity,
       expectedAmounts,
+      failureStatus: "CAPTURE_MISMATCH" as const,
+    };
+  }
+
+  if (!hasFulfillmentShippingAddress(shippingAddress)) {
+    return {
+      ok: false as const,
+      errorMessage:
+        "PayPal did not return a complete shipping address for this physical-goods order.",
+      captureId,
+      paypalCaptureAmount,
+      paypalCaptureCurrency,
+      quantity,
+      expectedAmounts,
+      failureStatus: "SHIPPING_ADDRESS_MISSING" as const,
     };
   }
 
@@ -165,6 +201,7 @@ export function validateCompletedCapture(input: {
     paypalCaptureCurrency,
     quantity,
     expectedAmounts,
+    failureStatus: null,
   };
 }
 
@@ -177,9 +214,7 @@ export function buildCompletedOrderRecord(input: {
   const quantity = getOrderQuantity(input.details);
   const amounts = calculateCheckoutAmounts(quantity);
   const capture = input.details.purchase_units?.[0]?.payments?.captures?.[0];
-  const shippingAddress = normalizeShippingAddress(
-    input.details.purchase_units?.[0]?.shipping?.address ?? null
-  );
+  const shippingAddress = getFulfillmentShippingAddress(input.details);
 
   return {
     internalOrderId: input.internalOrderId,

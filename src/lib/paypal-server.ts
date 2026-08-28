@@ -234,7 +234,7 @@ export async function createPaypalOrder(input: {
         brand_name: "Krytreee^isle",
         user_action: "PAY_NOW",
         landing_page: "LOGIN",
-        shipping_preference: "NO_SHIPPING",
+        shipping_preference: "GET_FROM_FILE",
         return_url: `${input.origin}/order/paypal/success`,
         cancel_url: `${input.origin}/order/paypal/cancel`,
       },

@@ -3,22 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import { PAYPAL_PRODUCT } from "@/lib/paypal-product";
-
-type ShippingAddress = {
-  name?: string | null;
-  address_line_1?: string | null;
-  address_line_2?: string | null;
-  admin_area_2?: string | null;
-  admin_area_1?: string | null;
-  postal_code?: string | null;
-  country_code?: string | null;
-};
-
 type CaptureResult = {
   internalOrderId?: string;
-  paypalOrderId?: string;
-  captureId?: string | null;
   paymentStatus?: string;
   productName?: string;
   quantity?: number | null;
@@ -26,9 +12,6 @@ type CaptureResult = {
   shippingAmount?: string;
   totalAmount?: string;
   currency?: string;
-  buyerName?: string | null;
-  buyerEmail?: string | null;
-  shippingAddress?: ShippingAddress | null;
   alreadyProcessed?: boolean;
   error?: string;
 };
@@ -51,27 +34,13 @@ function formatStatus(status?: string) {
       return "捕获失败";
     case "CAPTURE_MISMATCH":
       return "金额不一致";
+    case "SHIPPING_ADDRESS_MISSING":
+      return "收货地址未确认";
     case "UNKNOWN":
       return "未知";
     default:
       return status || "未知";
   }
-}
-
-function formatShippingAddress(address?: ShippingAddress | null) {
-  if (!address) {
-    return "Unavailable";
-  }
-
-  return [
-    address.name,
-    address.address_line_1,
-    address.address_line_2,
-    [address.admin_area_2, address.admin_area_1].filter(Boolean).join(", "),
-    [address.postal_code, address.country_code].filter(Boolean).join(" "),
-  ]
-    .filter(Boolean)
-    .join("\n");
 }
 
 export function PayPalSuccessPanel({
@@ -150,7 +119,9 @@ export function PayPalSuccessPanel({
 
   return (
     <div className="rounded-[8px] border border-stone-200 bg-[#faf9f4] p-5 sm:p-6">
-      <h1 className="text-3xl font-semibold sm:text-4xl">Payment Success</h1>
+      <h1 className="text-3xl font-semibold sm:text-4xl">
+        {completed ? "Payment Success" : "Payment Confirmation"}
+      </h1>
       {isSandbox ? (
         <p className="mt-3 text-sm leading-6 text-stone-600">
           This is a sandbox test payment. No real money was charged.
@@ -186,7 +157,7 @@ export function PayPalSuccessPanel({
           <div className="grid gap-1">
             <dt className="font-semibold">商品</dt>
             <dd className="text-stone-700">
-              {result?.productName ?? PAYPAL_PRODUCT.name}
+              {result?.productName}
             </dd>
           </div>
           <div className="grid gap-1">
@@ -218,35 +189,6 @@ export function PayPalSuccessPanel({
             </dd>
           </div>
 
-          <details className="rounded-[8px] border border-stone-200 bg-white px-4 py-3">
-            <summary className="cursor-pointer list-none text-sm font-semibold text-stone-900">
-              Payment details
-            </summary>
-            <div className="mt-4 grid gap-3 text-sm text-stone-700">
-              <div className="grid gap-1">
-                <span className="font-semibold">PayPal Order ID</span>
-                <span>{result?.paypalOrderId}</span>
-              </div>
-              <div className="grid gap-1">
-                <span className="font-semibold">Capture ID</span>
-                <span>{result?.captureId ?? "Unavailable"}</span>
-              </div>
-              <div className="grid gap-1">
-                <span className="font-semibold">Buyer Name</span>
-                <span>{result?.buyerName ?? "Unavailable"}</span>
-              </div>
-              <div className="grid gap-1">
-                <span className="font-semibold">Buyer Email</span>
-                <span>{result?.buyerEmail ?? "Unavailable"}</span>
-              </div>
-              <div className="grid gap-1">
-                <span className="font-semibold">Shipping Address</span>
-                <pre className="whitespace-pre-wrap font-sans">
-                  {formatShippingAddress(result?.shippingAddress)}
-                </pre>
-              </div>
-            </div>
-          </details>
         </dl>
       ) : null}
 

@@ -128,6 +128,7 @@ export async function POST(request: Request) {
     });
 
     if (!validation.ok) {
+      const failureStatus = validation.failureStatus;
       const failedRecord = await upsertOrderRecord({
         ...(existing ??
           buildPendingOrderRecord({
@@ -139,7 +140,7 @@ export async function POST(request: Request) {
             quantity: validation.quantity,
             createdAt: new Date().toISOString(),
           })),
-        paymentStatus: "CAPTURE_MISMATCH",
+        paymentStatus: failureStatus,
         captureId: validation.captureId,
         paypalCaptureAmount: validation.paypalCaptureAmount,
         paypalCaptureCurrency: validation.paypalCaptureCurrency,
@@ -156,7 +157,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           error: validation.errorMessage,
-          paymentStatus: "CAPTURE_MISMATCH",
+          paymentStatus: failureStatus,
           paypalOrderId: failedRecord.paypalOrderId,
           captureId: failedRecord.captureId,
         },
