@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import {
   buildCompletedOrderRecord,
   buildPendingOrderRecord,
+  getPreferredFulfillmentShippingAddress,
   getInternalOrderIdFromCustomId,
   validateCompletedCapture,
 } from "@/lib/paypal-fulfillment";
@@ -126,9 +127,13 @@ export async function POST(request: Request) {
 
     const details = await getPaypalOrderDetails(orderId);
     const existing = await getOrderByPayPalOrderId(orderId);
+    const shippingAddress = getPreferredFulfillmentShippingAddress({
+      primary: details,
+    });
     const validation = validateCompletedCapture({
       existing,
       details,
+      shippingAddress,
     });
 
     if (!validation.ok) {
@@ -182,6 +187,7 @@ export async function POST(request: Request) {
             details,
             createdAt: existing?.createdAt ?? new Date().toISOString(),
             existing,
+            shippingAddress,
           });
 
     await upsertOrderRecord(record);

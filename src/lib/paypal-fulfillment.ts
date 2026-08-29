@@ -73,6 +73,21 @@ function hasFulfillmentShippingAddress(address: ShippingAddress | null) {
   );
 }
 
+export function getPreferredFulfillmentShippingAddress(input: {
+  primary: PaypalOrderDetails;
+  fallback?: PaypalOrderDetails | null;
+}) {
+  const primaryAddress = getFulfillmentShippingAddress(input.primary);
+
+  if (hasFulfillmentShippingAddress(primaryAddress)) {
+    return primaryAddress;
+  }
+
+  return input.fallback
+    ? getFulfillmentShippingAddress(input.fallback)
+    : primaryAddress;
+}
+
 function formatBuyerName(details: PaypalOrderDetails) {
   const payerName = [
     details.payer?.name?.given_name,
@@ -92,6 +107,7 @@ function formatBuyerName(details: PaypalOrderDetails) {
 export function validateCompletedCapture(input: {
   existing: PaypalOrderRecord | null;
   details: PaypalOrderDetails;
+  shippingAddress?: ShippingAddress | null;
 }) {
   const purchaseUnit = input.details.purchase_units?.[0];
   const capture = purchaseUnit?.payments?.captures?.[0] ?? null;
@@ -100,7 +116,8 @@ export function validateCompletedCapture(input: {
   const paypalCaptureCurrency = capture?.amount?.currency_code ?? null;
   const quantity = getOrderQuantity(input.details);
   const expectedAmounts = calculateCheckoutAmounts(quantity);
-  const shippingAddress = getFulfillmentShippingAddress(input.details);
+  const shippingAddress =
+    input.shippingAddress ?? getFulfillmentShippingAddress(input.details);
 
   if (!input.existing) {
     return {
@@ -210,11 +227,13 @@ export function buildCompletedOrderRecord(input: {
   details: PaypalOrderDetails;
   createdAt: string;
   existing?: PaypalOrderRecord | null;
+  shippingAddress?: ShippingAddress | null;
 }) {
   const quantity = getOrderQuantity(input.details);
   const amounts = calculateCheckoutAmounts(quantity);
   const capture = input.details.purchase_units?.[0]?.payments?.captures?.[0];
-  const shippingAddress = getFulfillmentShippingAddress(input.details);
+  const shippingAddress =
+    input.shippingAddress ?? getFulfillmentShippingAddress(input.details);
 
   return {
     internalOrderId: input.internalOrderId,
