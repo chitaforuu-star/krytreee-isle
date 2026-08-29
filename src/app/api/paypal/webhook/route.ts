@@ -125,8 +125,20 @@ export async function POST(request: Request) {
       return NextResponse.json({ received: true, ignored: true });
     }
 
-    const details = await getPaypalOrderDetails(orderId);
     const existing = await getOrderByPayPalOrderId(orderId);
+
+    if (existing?.paymentStatus === "COMPLETED") {
+      await markWebhookEventProcessed({
+        eventId,
+        eventType: event.event_type ?? "UNKNOWN",
+        resourceId: orderId,
+        rawPayloadJson: event,
+      });
+
+      return NextResponse.json({ received: true, alreadyCompleted: true });
+    }
+
+    const details = await getPaypalOrderDetails(orderId);
     const shippingAddress = getPreferredFulfillmentShippingAddress({
       primary: details,
     });
@@ -174,21 +186,18 @@ export async function POST(request: Request) {
       );
     }
 
-    const record =
-      existing?.paymentStatus === "COMPLETED"
-        ? existing
-        : buildCompletedOrderRecord({
-            internalOrderId:
-              existing?.internalOrderId ??
-              getInternalOrderIdFromCustomId(
-                details.purchase_units?.[0]?.custom_id
-              ) ??
-              orderId,
-            details,
-            createdAt: existing?.createdAt ?? new Date().toISOString(),
-            existing,
-            shippingAddress,
-          });
+    const record = buildCompletedOrderRecord({
+      internalOrderId:
+        existing?.internalOrderId ??
+        getInternalOrderIdFromCustomId(
+          details.purchase_units?.[0]?.custom_id
+        ) ??
+        orderId,
+      details,
+      createdAt: existing?.createdAt ?? new Date().toISOString(),
+      existing,
+      shippingAddress,
+    });
 
     await upsertOrderRecord(record);
     await markWebhookEventProcessed({
