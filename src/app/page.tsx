@@ -1,11 +1,22 @@
 import Link from "next/link";
 import { ContactLinks } from "@/components/contact-links";
 import { heroDescription, heroSubtitle, siteName } from "@/data/site";
-import { products } from "@/data/products";
+import {
+  getActiveProducts,
+  getNewProducts,
+  productCategories,
+} from "@/data/products";
 import { ProductCard } from "@/components/product-card";
 import { SiteFooter } from "@/components/site-footer";
 
 export default function Home() {
+  const activeProducts = getActiveProducts();
+  const newProducts = getNewProducts();
+  const products = [
+    ...newProducts,
+    ...activeProducts.filter((product) => !product.isNew),
+  ];
+
   return (
     <main className="min-h-screen bg-[#fcfbf7] text-stone-950">
       <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
@@ -20,17 +31,17 @@ export default function Home() {
             {heroDescription}
           </p>
           <div className="flex flex-wrap gap-3">
-            <a
-              href="#products"
+            <Link
+              href="/shop"
               className="rounded-[8px] bg-stone-950 px-5 py-3 text-sm font-semibold text-white"
             >
               Shop Now
-            </a>
+            </Link>
             <Link
-              href="/order"
+              href="/products/gothic-church-figure-display-carry-case"
               className="rounded-[8px] border border-stone-300 px-5 py-3 text-sm font-semibold text-stone-950"
             >
-              Order form
+              Featured piece
             </Link>
           </div>
         </div>
@@ -39,12 +50,20 @@ export default function Home() {
       <section id="products" className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
         <div className="mb-5 flex items-end justify-between gap-4">
           <div>
-            <h2 className="text-2xl font-semibold">Products</h2>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-stone-500">
+              New arrivals
+            </p>
+            <h2 className="mt-2 text-2xl font-semibold">Products</h2>
             <p className="mt-2 text-sm text-stone-600">
-              Worldwide shipping available. Shipping fee will be confirmed
-              after order request.
+              Each item is prepared for a quiet, secure PayPal checkout.
             </p>
           </div>
+          <Link
+            href="/shop"
+            className="text-sm font-semibold text-stone-700 underline underline-offset-4"
+          >
+            View all
+          </Link>
         </div>
         <div className="grid gap-5 md:grid-cols-3">
           {products.map((product) => (
@@ -53,12 +72,29 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-stone-500">
+          Shop by category
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {productCategories.map((category) => (
+            <Link
+              key={category.slug}
+              href={`/shop/${category.slug}`}
+              className="rounded-full border border-stone-300 px-4 py-2 text-sm font-semibold text-stone-700"
+            >
+              {category.name}
+            </Link>
+          ))}
+        </div>
+      </section>
+
       <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <div className="grid gap-4 rounded-[8px] border border-stone-200 bg-[#faf9f4] p-5 text-sm font-medium leading-7 text-stone-700 sm:grid-cols-5">
           <span>Choose a piece</span>
-          <span>Submit order request</span>
-          <span>Confirm shipping fee</span>
-          <span>Payment</span>
+          <span>Review the details</span>
+          <span>Confirm shipping</span>
+          <span>Pay securely</span>
           <span>Worldwide shipping</span>
         </div>
       </section>
@@ -69,22 +105,22 @@ export default function Home() {
           <div className="rounded-[8px] border border-stone-200 bg-[#faf9f4] p-5">
             <p className="font-semibold">How do I order?</p>
             <p className="mt-2 text-sm leading-6 text-stone-600">
-              Choose a piece and submit the order form. I&apos;ll confirm
-              availability, shipping fee, and payment details.
+              Choose a piece, review its quantity and shipping, then continue
+              to secure PayPal checkout.
             </p>
           </div>
           <div className="rounded-[8px] border border-stone-200 bg-[#faf9f4] p-5">
             <p className="font-semibold">Is shipping included?</p>
             <p className="mt-2 text-sm leading-6 text-stone-600">
-              No. Shipping is calculated separately based on your country and
-              postal code.
+              Shipping is included in the checkout total and is calculated
+              from the selected quantity.
             </p>
           </div>
           <div className="rounded-[8px] border border-stone-200 bg-[#faf9f4] p-5">
             <p className="font-semibold">How do I pay?</p>
             <p className="mt-2 text-sm leading-6 text-stone-600">
-              Payment details will be sent after your order request is
-              confirmed.
+              Payment is completed through PayPal with server-side amount
+              verification.
             </p>
           </div>
           <div className="rounded-[8px] border border-stone-200 bg-[#faf9f4] p-5">

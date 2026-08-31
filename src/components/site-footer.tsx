@@ -5,8 +5,8 @@ export function SiteFooter() {
     <footer className="border-t border-stone-200 bg-[#fcfbf7]">
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <p className="text-sm text-stone-600">
-          Worldwide shipping available. Shipping fee will be confirmed after
-          order request.
+          Worldwide shipping available. Shipping is calculated during secure
+          PayPal checkout.
         </p>
         <div className="mt-4">
           <ContactLinks

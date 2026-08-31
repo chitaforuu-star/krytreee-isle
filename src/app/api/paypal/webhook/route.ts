@@ -8,6 +8,10 @@ import {
   validateCompletedCapture,
 } from "@/lib/paypal-fulfillment";
 import {
+  DEFAULT_PRODUCT_ID,
+  getProductWithShippingById,
+} from "@/data/products";
+import {
   getPaypalOrderDetails,
   verifyPaypalWebhookSignature,
 } from "@/lib/paypal-server";
@@ -158,6 +162,7 @@ export async function POST(request: Request) {
                 details.purchase_units?.[0]?.custom_id
               ) ?? orderId,
             paypalOrderId: orderId,
+            product: getProductWithShippingById(DEFAULT_PRODUCT_ID)!,
             quantity: validation.quantity,
             createdAt: new Date().toISOString(),
           })),
@@ -194,6 +199,7 @@ export async function POST(request: Request) {
         ) ??
         orderId,
       details,
+      product: validation.product,
       createdAt: existing?.createdAt ?? new Date().toISOString(),
       existing,
       shippingAddress,

@@ -130,6 +130,7 @@ export async function POST(request: Request) {
     const record = buildCompletedOrderRecord({
       internalOrderId: existing.internalOrderId,
       details: orderDetails,
+      product: validation.product,
       createdAt: existing.createdAt,
       existing,
       shippingAddress,

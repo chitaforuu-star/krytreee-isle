@@ -1,6 +1,6 @@
 import "server-only";
 
-import { PAYPAL_PRODUCT } from "@/lib/paypal-product";
+import type { ProductWithShipping } from "@/data/products";
 import { calculateCheckoutAmounts } from "@/lib/paypal-pricing";
 
 const PAYPAL_API_BASE_URLS = {
@@ -37,6 +37,9 @@ export type PaypalOrderDetails = {
       };
     };
     custom_id?: string;
+    items?: Array<{
+      name?: string;
+    }>;
     amount?: { currency_code?: string; value?: string };
     payments?: {
       captures?: Array<{
@@ -153,8 +156,11 @@ export function parseQuantity(input: unknown) {
   return quantity;
 }
 
-export function getCheckoutAmounts(quantity: number) {
-  const amounts = calculateCheckoutAmounts(quantity);
+export function getCheckoutAmounts(
+  product: ProductWithShipping,
+  quantity: number
+) {
+  const amounts = calculateCheckoutAmounts(product, quantity);
   return amounts;
 }
 
@@ -227,12 +233,13 @@ async function paypalFetch<T>(
 }
 
 export async function createPaypalOrder(input: {
+  product: ProductWithShipping;
   quantity: number;
   internalOrderId: string;
   developmentOrigin?: string;
 }) {
   const accessToken = await getAccessToken();
-  const amounts = getCheckoutAmounts(input.quantity);
+  const amounts = getCheckoutAmounts(input.product, input.quantity);
   const siteUrl = getCheckoutSiteUrl(input.developmentOrigin);
 
   const order = await paypalFetch<{
@@ -247,16 +254,18 @@ export async function createPaypalOrder(input: {
         {
           custom_id: JSON.stringify({
             internalOrderId: input.internalOrderId,
+            productId: input.product.id,
+            productSlug: input.product.slug,
             quantity: input.quantity,
           }),
-          description: `${PAYPAL_PRODUCT.name} x${input.quantity}`,
+          description: `${input.product.name} x${input.quantity}`,
           items: [
             {
-              name: PAYPAL_PRODUCT.name,
+              name: input.product.name,
               quantity: String(input.quantity),
               unit_amount: {
                 currency_code: amounts.currency,
-                value: formatMoney(PAYPAL_PRODUCT.unitPrice),
+                value: formatMoney(input.product.price),
               },
               category: "PHYSICAL_GOODS",
             },
@@ -392,6 +401,6 @@ export function extractCaptureDetails(payload: PaypalOrderDetails) {
     currency:
       capture?.amount?.currency_code ??
       purchaseUnit?.amount?.currency_code ??
-      PAYPAL_PRODUCT.currency,
+      "USD",
   };
 }

@@ -2,18 +2,15 @@
 
 import { useState } from "react";
 
-import { PAYPAL_PRODUCT } from "@/lib/paypal-product";
+import { isProductPurchasable, type Product } from "@/data/products";
 import { calculateCheckoutAmounts } from "@/lib/paypal-pricing";
 
 type OrderFormProps = {
-  productName?: string;
+  product: Product;
   paypalEnvironment: "sandbox" | "live";
 };
 
-export function OrderForm({
-  productName = PAYPAL_PRODUCT.name,
-  paypalEnvironment,
-}: OrderFormProps) {
+export function OrderForm({ product, paypalEnvironment }: OrderFormProps) {
   const [quantity, setQuantity] = useState("1");
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -23,11 +20,15 @@ export function OrderForm({
     Number.isInteger(currentQuantity) && currentQuantity >= 1 && currentQuantity <= 4
       ? currentQuantity
       : 1;
-  const amounts = calculateCheckoutAmounts(safeQuantity);
+  const checkoutProduct = isProductPurchasable(product) ? product : null;
+  const amounts = checkoutProduct
+    ? calculateCheckoutAmounts(checkoutProduct, safeQuantity)
+    : null;
+  const canPurchase = checkoutProduct !== null;
   const isSandbox = paypalEnvironment === "sandbox";
 
   async function handleCheckout() {
-    if (isLoading) {
+    if (isLoading || !canPurchase) {
       return;
     }
 
@@ -40,7 +41,7 @@ export function OrderForm({
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ quantity: safeQuantity }),
+        body: JSON.stringify({ productId: product.id, quantity: safeQuantity }),
       });
 
       const data = (await response.json()) as
@@ -77,15 +78,7 @@ export function OrderForm({
     >
       <div className="grid gap-5">
         <div className="space-y-2">
-          <label className="grid gap-2 text-sm font-semibold">
-            Product Name
-            <input
-              name="Product Name"
-              defaultValue={productName}
-              readOnly
-              className="rounded-[8px] border border-stone-300 bg-[#fcfbf7] px-4 py-3 font-normal text-stone-700"
-            />
-          </label>
+          <p className="text-sm font-semibold">{product.name}</p>
           <p className="text-xs leading-5 text-stone-500">
             {isSandbox
               ? "This is a sandbox test payment. No real money was charged."
@@ -95,21 +88,21 @@ export function OrderForm({
 
         <div className="grid gap-5 sm:grid-cols-2">
           <label className="grid gap-2 text-sm font-semibold">
-            商品单价
+            Unit price
             <input
-              name="商品单价"
-              value={`${PAYPAL_PRODUCT.currency} ${PAYPAL_PRODUCT.unitPrice.toFixed(
-                2
-              )}`}
+              value={`${product.currency} ${product.price.toFixed(2)}`}
               readOnly
               className="rounded-[8px] border border-stone-300 bg-[#fcfbf7] px-4 py-3 font-normal text-stone-700"
             />
           </label>
           <label className="grid gap-2 text-sm font-semibold">
-            运费
+            Shipping
             <input
-              name="运费"
-              value={`${amounts.currency} ${amounts.shippingAmount}`}
+              value={
+                amounts
+                  ? `${amounts.currency} ${amounts.shippingAmount}`
+                  : "Configured at a later release"
+              }
               readOnly
               className="rounded-[8px] border border-stone-300 bg-[#fcfbf7] px-4 py-3 font-normal text-stone-700"
             />
@@ -120,29 +113,35 @@ export function OrderForm({
           <label className="grid gap-2 text-sm font-semibold">
             Quantity
             <input
-              name="Quantity"
               type="number"
               min="1"
               max="4"
               value={quantity}
               onChange={(event) => setQuantity(event.target.value)}
-              className="rounded-[8px] border border-stone-300 bg-[#fcfbf7] px-4 py-3 font-normal text-stone-900"
+              disabled={!canPurchase}
+              className="rounded-[8px] border border-stone-300 bg-[#fcfbf7] px-4 py-3 font-normal text-stone-900 disabled:cursor-not-allowed disabled:opacity-60"
             />
           </label>
           <label className="grid gap-2 text-sm font-semibold">
-            商品小计
+            Item subtotal
             <input
-              name="商品小计"
-              value={`${amounts.currency} ${amounts.itemSubtotal}`}
+              value={
+                amounts
+                  ? `${amounts.currency} ${amounts.itemSubtotal}`
+                  : "Unavailable"
+              }
               readOnly
               className="rounded-[8px] border border-stone-300 bg-[#fcfbf7] px-4 py-3 font-normal text-stone-700"
             />
           </label>
           <label className="grid gap-2 text-sm font-semibold">
-            订单总额
+            Order total
             <input
-              name="订单总额"
-              value={`${amounts.currency} ${amounts.totalAmount}`}
+              value={
+                amounts
+                  ? `${amounts.currency} ${amounts.totalAmount}`
+                  : "Unavailable"
+              }
               readOnly
               className="rounded-[8px] border border-stone-300 bg-[#fcfbf7] px-4 py-3 font-normal text-stone-700"
             />
@@ -157,10 +156,16 @@ export function OrderForm({
 
         <button
           type="submit"
-          disabled={isLoading}
+          disabled={isLoading || !canPurchase}
           className="inline-flex items-center justify-center rounded-[8px] bg-stone-950 px-6 py-4 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-70"
         >
-          {isLoading ? "正在跳转 PayPal..." : "Checkout with PayPal"}
+          {!canPurchase
+            ? product.status === "sold-out"
+              ? "SOLD OUT"
+              : "CHECKOUT UNAVAILABLE"
+            : isLoading
+              ? "Redirecting to PayPal..."
+              : "Checkout with PayPal"}
         </button>
       </div>
     </form>

@@ -1,9 +1,43 @@
 import "server-only";
 
-import { PAYPAL_PRODUCT } from "@/lib/paypal-product";
+import {
+  DEFAULT_PRODUCT_ID,
+  getProductById,
+  getProductWithShippingById,
+  type Product,
+  type ProductWithShipping,
+} from "@/data/products";
 import { calculateCheckoutAmounts } from "@/lib/paypal-pricing";
 import type { PaypalOrderDetails } from "@/lib/paypal-server";
 import type { PaypalOrderRecord, ShippingAddress } from "@/lib/paypal-order-store";
+
+type PaypalCustomId = {
+  internalOrderId?: unknown;
+  productId?: unknown;
+  productSlug?: unknown;
+  quantity?: unknown;
+};
+
+function hasConfiguredShipping(
+  product: Product | null | undefined
+): product is ProductWithShipping {
+  return product?.shipping !== null && product?.shipping !== undefined;
+}
+
+function parseCustomId(customId?: string) {
+  if (!customId) {
+    return null;
+  }
+
+  try {
+    const parsed = JSON.parse(customId) as unknown;
+    return typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)
+      ? (parsed as PaypalCustomId)
+      : null;
+  } catch {
+    return null;
+  }
+}
 
 function getOrderQuantity(details: PaypalOrderDetails) {
   const customId = details.purchase_units?.[0]?.custom_id;
@@ -11,17 +45,13 @@ function getOrderQuantity(details: PaypalOrderDetails) {
     return 1;
   }
 
-  try {
-    const parsed = JSON.parse(customId) as { quantity?: unknown };
-    const quantity = Number(parsed.quantity);
-    if (Number.isInteger(quantity) && quantity > 0) {
-      return quantity;
-    }
-  } catch {
-    // Ignore malformed custom_id values and fall back to a single quantity.
+  const parsed = parseCustomId(customId);
+  const quantity = Number(parsed?.quantity);
+  if (Number.isInteger(quantity) && quantity >= 1 && quantity <= 4) {
+    return quantity;
   }
 
-  return 1;
+  return null;
 }
 
 export function getInternalOrderIdFromCustomId(customId?: string) {
@@ -29,15 +59,40 @@ export function getInternalOrderIdFromCustomId(customId?: string) {
     return null;
   }
 
-  try {
-    const parsed = JSON.parse(customId) as { internalOrderId?: unknown };
-    const internalOrderId = parsed.internalOrderId;
-    return typeof internalOrderId === "string" && internalOrderId.trim()
-      ? internalOrderId.trim()
-      : null;
-  } catch {
+  const internalOrderId = parseCustomId(customId)?.internalOrderId;
+  return typeof internalOrderId === "string" && internalOrderId.trim()
+    ? internalOrderId.trim()
+    : null;
+}
+
+function getProductForOrder(
+  details: PaypalOrderDetails,
+  existing: PaypalOrderRecord | null
+) {
+  const customId = details.purchase_units?.[0]?.custom_id;
+  const parsed = parseCustomId(customId);
+  const productId = parsed?.productId;
+  const productSlug = parsed?.productSlug;
+
+  if (typeof productId === "string" && typeof productSlug === "string") {
+    const product = getProductById(productId);
+    return product?.slug === productSlug ? product : null;
+  }
+
+  const isLegacyCustomId =
+    parsed &&
+    typeof parsed.internalOrderId === "string" &&
+    parsed.internalOrderId.trim() &&
+    !("productId" in parsed) &&
+    !("productSlug" in parsed);
+
+  if (!isLegacyCustomId) {
     return null;
   }
+
+  // Orders created before multi-product support used this fixed item format.
+  const legacyProduct = getProductById(DEFAULT_PRODUCT_ID);
+  return existing?.productName === legacyProduct?.name ? legacyProduct : null;
 }
 
 function normalizeShippingAddress(
@@ -114,8 +169,15 @@ export function validateCompletedCapture(input: {
   const captureId = capture?.id ?? null;
   const paypalCaptureAmount = capture?.amount?.value ?? null;
   const paypalCaptureCurrency = capture?.amount?.currency_code ?? null;
-  const quantity = getOrderQuantity(input.details);
-  const expectedAmounts = calculateCheckoutAmounts(quantity);
+  const parsedQuantity = getOrderQuantity(input.details);
+  const quantity = parsedQuantity ?? 1;
+  const catalogProduct = getProductForOrder(input.details, input.existing);
+  const product = hasConfiguredShipping(catalogProduct) ? catalogProduct : null;
+  const fallbackProduct = getProductWithShippingById(DEFAULT_PRODUCT_ID)!;
+  const expectedAmounts = calculateCheckoutAmounts(
+    product ?? fallbackProduct,
+    quantity
+  );
   const shippingAddress =
     input.shippingAddress ?? getFulfillmentShippingAddress(input.details);
 
@@ -123,6 +185,46 @@ export function validateCompletedCapture(input: {
     return {
       ok: false as const,
       errorMessage: "Order record was not found in the database.",
+      captureId,
+      paypalCaptureAmount,
+      paypalCaptureCurrency,
+      quantity,
+      expectedAmounts,
+      failureStatus: "CAPTURE_MISMATCH" as const,
+    };
+  }
+
+  if (!parsedQuantity || !product) {
+    return {
+      ok: false as const,
+      errorMessage: "PayPal order does not contain a valid product or quantity.",
+      captureId,
+      paypalCaptureAmount,
+      paypalCaptureCurrency,
+      quantity,
+      expectedAmounts,
+      failureStatus: "CAPTURE_MISMATCH" as const,
+    };
+  }
+
+  if (input.existing.productName !== product.name) {
+    return {
+      ok: false as const,
+      errorMessage: "PayPal product does not match the stored order.",
+      captureId,
+      paypalCaptureAmount,
+      paypalCaptureCurrency,
+      quantity,
+      expectedAmounts,
+      failureStatus: "CAPTURE_MISMATCH" as const,
+    };
+  }
+
+  const paypalItemName = purchaseUnit?.items?.[0]?.name;
+  if (paypalItemName && paypalItemName !== product.name) {
+    return {
+      ok: false as const,
+      errorMessage: "PayPal product name does not match the stored order.",
       captureId,
       paypalCaptureAmount,
       paypalCaptureCurrency,
@@ -218,6 +320,7 @@ export function validateCompletedCapture(input: {
     paypalCaptureCurrency,
     quantity,
     expectedAmounts,
+    product,
     failureStatus: null,
   };
 }
@@ -225,12 +328,13 @@ export function validateCompletedCapture(input: {
 export function buildCompletedOrderRecord(input: {
   internalOrderId: string;
   details: PaypalOrderDetails;
+  product: ProductWithShipping;
   createdAt: string;
   existing?: PaypalOrderRecord | null;
   shippingAddress?: ShippingAddress | null;
 }) {
-  const quantity = getOrderQuantity(input.details);
-  const amounts = calculateCheckoutAmounts(quantity);
+  const quantity = getOrderQuantity(input.details) ?? input.existing?.quantity ?? 1;
+  const amounts = calculateCheckoutAmounts(input.product, quantity);
   const capture = input.details.purchase_units?.[0]?.payments?.captures?.[0];
   const shippingAddress =
     input.shippingAddress ?? getFulfillmentShippingAddress(input.details);
@@ -240,7 +344,7 @@ export function buildCompletedOrderRecord(input: {
     paypalOrderId: input.details.id,
     captureId: capture?.id ?? null,
     paymentStatus: capture?.status ?? input.details.status ?? "UNKNOWN",
-    productName: PAYPAL_PRODUCT.name,
+    productName: input.product.name,
     quantity,
     itemSubtotal: amounts.itemSubtotal,
     shippingAmount: amounts.shippingAmount,
@@ -259,17 +363,18 @@ export function buildCompletedOrderRecord(input: {
 export function buildPendingOrderRecord(input: {
   internalOrderId: string;
   paypalOrderId: string;
+  product: ProductWithShipping;
   quantity: number;
   createdAt: string;
 }) {
-  const amounts = calculateCheckoutAmounts(input.quantity);
+  const amounts = calculateCheckoutAmounts(input.product, input.quantity);
 
   return {
     internalOrderId: input.internalOrderId,
     paypalOrderId: input.paypalOrderId,
     captureId: null,
     paymentStatus: "CREATED",
-    productName: PAYPAL_PRODUCT.name,
+    productName: input.product.name,
     quantity: input.quantity,
     itemSubtotal: amounts.itemSubtotal,
     shippingAmount: amounts.shippingAmount,
