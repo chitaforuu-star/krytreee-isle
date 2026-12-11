@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { SiteFooter } from "@/components/site-footer";
 import { PayPalSuccessPanel } from "@/components/paypal-success-panel";
 import { siteDescription, siteName } from "@/data/site";
-import { getPaypalEnv } from "@/lib/paypal-server";
+import { paymentAvailability } from "@/lib/payment-runtime";
 
 export const metadata: Metadata = {
   title: siteName,
@@ -24,7 +24,7 @@ export default async function PayPalSuccessPage({
   const params = searchParams ? await searchParams : undefined;
   const fallbackQuantity = Number(params?.quantity ?? "1");
   const orderId = params?.token ?? params?.orderId ?? "";
-  const paypalEnvironment = getPaypalEnv() === "live" ? "live" : "sandbox";
+  const paypalEnvironment = paymentAvailability().environment;
 
   return (
     <main className="min-h-screen bg-[#fcfbf7] text-stone-950">

@@ -1,173 +1,64 @@
 "use client";
-
-import { useState } from "react";
-
-import { isProductPurchasable, type Product } from "@/data/products";
-import { calculateCheckoutAmounts } from "@/lib/paypal-pricing";
-
-type OrderFormProps = {
-  product: Product;
-  paypalEnvironment: "sandbox" | "live";
-};
-
-export function OrderForm({ product, paypalEnvironment }: OrderFormProps) {
-  const [quantity, setQuantity] = useState("1");
+import { useEffect, useState } from "react";
+import { isVariantPurchasable, type Product, type ProductVariant } from "@/data/products";
+import { amounts, cents } from "@/lib/payment-money";
+type OrderFormProps = { product: Product; paypalEnvironment: "sandbox" | "live"; selectedVariant?: ProductVariant; selectionRequired?: boolean };
+export function OrderForm({ product, selectedVariant, selectionRequired = false }: OrderFormProps) {
+  const [quantity, setQuantity] = useState(1);
+  const [available, setAvailable] = useState(false);
+  const [environment, setEnvironment] = useState("sandbox");
   const [isLoading, setIsLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
-
-  const currentQuantity = Number(quantity);
-  const safeQuantity =
-    Number.isInteger(currentQuantity) && currentQuantity >= 1 && currentQuantity <= 4
-      ? currentQuantity
-      : 1;
-  const checkoutProduct = isProductPurchasable(product) ? product : null;
-  const amounts = checkoutProduct
-    ? calculateCheckoutAmounts(checkoutProduct, safeQuantity)
-    : null;
-  const canPurchase = checkoutProduct !== null;
-  const isSandbox = paypalEnvironment === "sandbox";
-
-  async function handleCheckout() {
-    if (isLoading || !canPurchase) {
-      return;
-    }
-
-    setErrorMessage("");
-    setIsLoading(true);
-
+  const [uncertain, setUncertain] = useState(false);
+  const [error, setError] = useState("");
+  const eligible = isVariantPurchasable(product, selectedVariant);
+  const price = selectedVariant?.price ?? product.price;
+  const totals = price !== null && selectedVariant ? amounts(cents(price), quantity) : null;
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetch("/api/paypal/session", { method: "POST", signal: controller.signal }).then((r) => r.json()).then((data) => {
+      setAvailable(data.available === true); setEnvironment(data.environment ?? "sandbox");
+    }).catch(() => undefined);
+    return () => controller.abort();
+  }, []);
+  async function checkout() {
+    if (!eligible || !available || isLoading || uncertain || !selectedVariant) return;
+    setIsLoading(true); setError("");
     try {
+      const key = `krytreee-checkout:${product.id}:${selectedVariant.id}:${quantity}`;
+      let id = sessionStorage.getItem(key);
+      if (!id) { id = crypto.randomUUID(); sessionStorage.setItem(key, id); }
       const response = await fetch("/api/paypal/create-order", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ productId: product.id, quantity: safeQuantity }),
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ productId: product.id, variantId: selectedVariant.id, quantity, checkoutRequestId: id }),
       });
-
-      const data = (await response.json()) as
-        | { approvalUrl?: string; error?: string; paymentStatus?: string }
-        | undefined;
-
-      if (!response.ok || !data?.approvalUrl) {
-        throw new Error(
-          data?.error ||
-            (data?.paymentStatus
-              ? "Duplicate payment submission was prevented."
-              : "Unable to start PayPal checkout.")
-        );
+      const result = await response.json();
+      if (!response.ok || !result.approvalUrl) {
+        setUncertain(result.doNotRepay === true || result.reviewRequired === true);
+        throw new Error(result.doNotRepay || result.reviewRequired ? "Your payment request needs confirmation. Please do not start another payment. Contact us for help." : "Unable to start checkout. Please check your selection or contact us.");
       }
-
-      window.location.assign(data.approvalUrl);
-    } catch (error) {
-      setErrorMessage(
-        error instanceof Error
-          ? error.message
-          : "Unable to start PayPal checkout."
-      );
+      const url = new URL(result.approvalUrl);
+      if (url.protocol !== "https:" || !["www.paypal.com", "www.sandbox.paypal.com"].includes(url.hostname)) throw new Error("Unable to open PayPal checkout.");
+      window.location.assign(url.href);
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "Unable to confirm this request. Please do not pay again; contact us for help.");
+      if (!(failure instanceof Error) || failure instanceof TypeError) setUncertain(true);
       setIsLoading(false);
     }
   }
-
-  return (
-    <form
-      className="rounded-[8px] border border-stone-200 bg-[#faf9f4] p-5 sm:p-6"
-      onSubmit={(event) => {
-        event.preventDefault();
-        void handleCheckout();
-      }}
-    >
-      <div className="grid gap-5">
-        <div className="space-y-2">
-          <p className="text-sm font-semibold">{product.name}</p>
-          <p className="text-xs leading-5 text-stone-500">
-            {isSandbox
-              ? "This is a sandbox test payment. No real money was charged."
-              : "Checkout is handled through PayPal with server-side amount verification."}
-          </p>
-        </div>
-
-        <div className="grid gap-5 sm:grid-cols-2">
-          <label className="grid gap-2 text-sm font-semibold">
-            Unit price
-            <input
-              value={`${product.currency} ${product.price.toFixed(2)}`}
-              readOnly
-              className="rounded-[8px] border border-stone-300 bg-[#fcfbf7] px-4 py-3 font-normal text-stone-700"
-            />
-          </label>
-          <label className="grid gap-2 text-sm font-semibold">
-            Shipping
-            <input
-              value={
-                amounts
-                  ? `${amounts.currency} ${amounts.shippingAmount}`
-                  : "Configured at a later release"
-              }
-              readOnly
-              className="rounded-[8px] border border-stone-300 bg-[#fcfbf7] px-4 py-3 font-normal text-stone-700"
-            />
-          </label>
-        </div>
-
-        <div className="grid gap-5 sm:grid-cols-3">
-          <label className="grid gap-2 text-sm font-semibold">
-            Quantity
-            <input
-              type="number"
-              min="1"
-              max="4"
-              value={quantity}
-              onChange={(event) => setQuantity(event.target.value)}
-              disabled={!canPurchase}
-              className="rounded-[8px] border border-stone-300 bg-[#fcfbf7] px-4 py-3 font-normal text-stone-900 disabled:cursor-not-allowed disabled:opacity-60"
-            />
-          </label>
-          <label className="grid gap-2 text-sm font-semibold">
-            Item subtotal
-            <input
-              value={
-                amounts
-                  ? `${amounts.currency} ${amounts.itemSubtotal}`
-                  : "Unavailable"
-              }
-              readOnly
-              className="rounded-[8px] border border-stone-300 bg-[#fcfbf7] px-4 py-3 font-normal text-stone-700"
-            />
-          </label>
-          <label className="grid gap-2 text-sm font-semibold">
-            Order total
-            <input
-              value={
-                amounts
-                  ? `${amounts.currency} ${amounts.totalAmount}`
-                  : "Unavailable"
-              }
-              readOnly
-              className="rounded-[8px] border border-stone-300 bg-[#fcfbf7] px-4 py-3 font-normal text-stone-700"
-            />
-          </label>
-        </div>
-
-        {errorMessage ? (
-          <p className="rounded-[8px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-            {errorMessage}
-          </p>
-        ) : null}
-
-        <button
-          type="submit"
-          disabled={isLoading || !canPurchase}
-          className="inline-flex items-center justify-center rounded-[8px] bg-stone-950 px-6 py-4 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-70"
-        >
-          {!canPurchase
-            ? product.status === "sold-out"
-              ? "SOLD OUT"
-              : "CHECKOUT UNAVAILABLE"
-            : isLoading
-              ? "Redirecting to PayPal..."
-              : "Checkout with PayPal"}
-        </button>
-      </div>
-    </form>
-  );
+  const label = selectionRequired && !selectedVariant ? "SELECT A VARIANT" : !eligible ? "OPTION UNAVAILABLE" : !available ? "ORDERING OPENS SOON" : isLoading ? "Opening PayPal…" : "Buy with PayPal";
+  return <form className="purchase-panel" onSubmit={(event) => { event.preventDefault(); void checkout(); }}>
+    <div className="purchase-panel-heading"><p>Purchase</p><span>{available ? environment === "sandbox" ? "Sandbox checkout" : "Secure PayPal checkout" : "Order preview"}</span></div>
+    <div className="quantity-row"><span>Quantity</span><div className="quantity-control">
+      <button type="button" aria-label="Decrease quantity" onClick={() => setQuantity((v) => Math.max(1, v - 1))} disabled={quantity <= 1 || isLoading || uncertain}>−</button>
+      <output aria-live="polite">{quantity}</output>
+      <button type="button" aria-label="Increase quantity" onClick={() => setQuantity((v) => Math.min(4, v + 1))} disabled={quantity >= 4 || isLoading || uncertain}>+</button>
+    </div></div>
+    <p className="shipping-destination-note">Shipping shown is a base estimate. We must confirm that your destination is serviceable and verify the final shipping charge before payment. If checkout is unavailable, contact us for a confirmed quote.</p>
+    <dl className="purchase-totals" aria-live="polite">
+      <div><dt>Item price</dt><dd>{price === null ? "To be confirmed" : `USD ${price.toFixed(2)}`}</dd></div>
+      {totals ? <><div><dt>Items ({quantity})</dt><dd>USD {totals.itemSubtotal}</dd></div><div><dt>Shipping</dt><dd>USD {totals.shippingAmount}</dd></div><div className="purchase-total"><dt>Total</dt><dd>USD {totals.totalAmount}</dd></div></> : <div><dt>Shipping</dt><dd>$12.99 + $4.99 per additional item</dd></div>}
+    </dl>
+    {error ? <p className="purchase-error" role="alert">{error}</p> : null}
+    <button type="submit" className="purchase-button" disabled={!eligible || !available || isLoading || uncertain}>{label}</button>
+  </form>;
 }

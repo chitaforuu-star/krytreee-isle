@@ -1,0 +1,11 @@
+diff --git a/src/app/api/paypal/create-order/route.ts b/src/app/api/paypal/create-order/route.ts
+--- a/src/app/api/paypal/create-order/route.ts
++++ b/src/app/api/paypal/create-order/route.ts
+@@ -18,4 +18,7 @@
+ export async function POST(request: Request) {
++  if (process.env.PAYMENT_CREATE_ENABLED === "false") {
++    return NextResponse.json({ error: "ORDERING_NOT_OPEN" }, { status: 503, headers: { "Cache-Control": "no-store" } });
++  }
+   try {
+     const body = (await request.json().catch(() => null)) as
+       | { productId?: unknown; productSlug?: unknown; quantity?: unknown }

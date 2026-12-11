@@ -1,0 +1,10 @@
+warning: in the working copy of 'AGENTS.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package-lock.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/app/contact/page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/app/faq/page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/app/page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/app/shop/page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/faq-list.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/order-form.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/site-footer.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/site-header.tsx', LF will be replaced by CRLF the next time Git touches it

@@ -6,21 +6,28 @@
     "dev": "next dev -p 3001",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:payments": "node --test tests/payment.test.cjs",
+    "test:browser": "playwright test",
+    "test:native": "node --test tests/native-integration.test.cjs",
+    "payments:recover": "node scripts/recover-payment.cjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.110.7",
-    "next": "16.2.7",
+    "next": "^16.5.1",
     "react": "19.2.4",
     "react-dom": "19.2.4"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.2.7",
+    "eslint-config-next": "^16.5.1",
+    "pg": "^8.23.1",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

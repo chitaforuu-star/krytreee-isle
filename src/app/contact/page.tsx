@@ -15,11 +15,11 @@ export const metadata = {
 
 export default function ContactPage() {
   return (
-    <main className="min-h-screen bg-[#fcfbf7] text-stone-950">
+    <main className="min-h-screen bg-white text-neutral-900">
       <section className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
-        <h1 className="text-3xl font-semibold sm:text-4xl">Contact</h1>
-        <p className="mt-3 text-sm leading-6 text-stone-600">
-          For order questions, custom requests, and shipping confirmation.
+        <h1 className="text-3xl font-medium sm:text-4xl">Contact</h1>
+        <p className="mt-3 text-sm leading-6 text-neutral-600">
+          For product questions, custom requests, and order inquiries.
         </p>
         <div className="mt-8">
           <ContactLinks />

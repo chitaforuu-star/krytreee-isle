@@ -1,0 +1,27 @@
+
+> krytreee-isle-store@0.1.0 test:browser
+> playwright test
+
+
+Running 14 tests using 1 worker
+
+(node:23768) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 [desktop] › tests\browser.spec.cjs:4:1 › eight cards, BEST links and all product routes load their real images without horizontal overflow (15.1s)
+  ok  2 [desktop] › tests\browser.spec.cjs:9:1 › Figure Type required, real images/SKU switch, 1–4 quantities and posted variant identity (2.5s)
+  ok  3 [desktop] › tests\browser.spec.cjs:19:1 › shared Color selector changes elephant and macaron galleries without borrowing photos (3.9s)
+  ok  4 [desktop] › tests\browser.spec.cjs:22:1 › shell sizes use confirmed independent photos and prices (3.0s)
+  ok  5 [desktop] › tests\browser.spec.cjs:26:1 › success page keeps variant snapshot and review state never suggests repaying (1.6s)
+  ok  6 [desktop] › tests\browser.spec.cjs:30:1 › policies and category navigation remain accessible; originals are never overwritten (4.7s)
+  ok  7 [desktop] › tests\browser.spec.cjs:33:1 › order routes redirect to the variant-aware product flow and closed backend refuses payment (2.3s)
+(node:24832) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  8 [mobile] › tests\browser.spec.cjs:4:1 › eight cards, BEST links and all product routes load their real images without horizontal overflow (9.4s)
+  ok  9 [mobile] › tests\browser.spec.cjs:9:1 › Figure Type required, real images/SKU switch, 1–4 quantities and posted variant identity (2.5s)
+  ok 10 [mobile] › tests\browser.spec.cjs:19:1 › shared Color selector changes elephant and macaron galleries without borrowing photos (3.7s)
+  ok 11 [mobile] › tests\browser.spec.cjs:22:1 › shell sizes use confirmed independent photos and prices (2.5s)
+  ok 12 [mobile] › tests\browser.spec.cjs:26:1 › success page keeps variant snapshot and review state never suggests repaying (1.7s)
+  ok 13 [mobile] › tests\browser.spec.cjs:30:1 › policies and category navigation remain accessible; originals are never overwritten (7.7s)
+  ok 14 [mobile] › tests\browser.spec.cjs:33:1 › order routes redirect to the variant-aware product flow and closed backend refuses payment (2.9s)
+
+  14 passed (1.2m)

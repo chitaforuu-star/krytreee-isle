@@ -1,0 +1,9 @@
+{
+  "database": "krytreee_upgrade_1796865872943",
+  "syntheticOnly": true,
+  "unmodifiedMigrations": true,
+  "preexistingOrderPreserved": true,
+  "oldEventPreserved": true,
+  "legacyUpsertPassed": true,
+  "acceptanceSuperuser": false
+}

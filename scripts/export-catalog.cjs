@@ -1,0 +1,21 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- Local catalog/report export. */
+require('./register-ts.cjs');
+const fs=require('node:fs'),path=require('node:path');
+const {getActiveProducts,isVariantPurchasable}=require('../src/data/products.ts');
+const root='C:/Users/大哥/Desktop/krytreee网页图片素材';
+const all=fs.readdirSync(root,{recursive:true}).filter(f=>/\.(png|jpe?g|mp4)$/i.test(f)).map(f=>path.join(root,f));
+const old=JSON.parse(fs.readFileSync('docs/product-image-mapping.json','utf8'));
+const more=JSON.parse(fs.readFileSync('docs/materials/new-assets-mapping.json','utf8'));
+const resolved=[...old.files,...more].map(row=>{if(fs.existsSync(row.source))return row;const matches=all.filter(p=>path.basename(p)===path.basename(row.source));return matches.length===1?{...row,source:matches[0]}:row;});
+const unique=new Map();for(const row of resolved){const previous=unique.get(row.publicPath);if(previous&&path.resolve(previous.source).toLowerCase()!==path.resolve(row.source).toLowerCase())throw Error('Conflicting image mapping');unique.set(row.publicPath,row);}const files=[...unique.values()];
+const products=getActiveProducts();
+const report={products:products.map(p=>({productId:p.id,name:p.name,price:p.price,images:p.images,coverImage:p.coverImage,variants:p.variants.map(v=>({...v,catalogEligible:isVariantPurchasable(p,v)}))})),files,unassigned:all.filter(source=>!files.some(f=>path.resolve(f.source).toLowerCase()===path.resolve(source).toLowerCase())),runtimePaymentsOpen:false};
+fs.writeFileSync('docs/product-image-mapping.json',JSON.stringify(report,null,2)+'\n');
+const rows=['# Product / Variant / Image Mapping — V2 implementation','', '商品价格与运费已经更新；主图保留用户指定版本。原文件只读复制，没有改色或覆盖。表中“可验收”表示目录素材资格，不代表 Live 已开放。','', '| Product | Variant ID | SKU | Option | USD | Catalog eligibility | Gallery |','|---|---|---|---|---:|---|---|'];
+for(const p of report.products)for(const v of p.variants)rows.push(`| ${p.name} | ${v.id} | ${v.sku} | ${v.label} | ${v.price.toFixed(2)} | ${v.catalogEligible?'可验收':'关闭：独立规格图待确认'} | ${v.images.join('<br>')||'不借用其他规格图片'} |`);
+rows.push('','## 用户指定商品主图','');for(const p of report.products)rows.push(`- ${p.name}: ${p.coverImage}`);
+rows.push('','## 原始文件 → 公开副本','');for(const f of files)rows.push(`- ${f.source} → ${f.publicPath}`);
+rows.push('','## 未发布 / 未绑定到具体规格的素材','', '海螺小号已按用户确认照片绑定 KRY-PFS-TRIPLET；其余未确认照片不自动归类；同框图只用于商品通用画廊，不冒充某一尺寸。联系表：materials/shell-and-new-assets-contact-sheet.jpg；编号索引：materials/contact-sheet-index.json。蓝色小屋采用用户指明的现有蓝色素材，不修改颜色。','');for(const source of report.unassigned)rows.push('- '+source);
+fs.writeFileSync('docs/product-variant-image-mapping.md',rows.join('\n')+'\n');
+const eligibility=['# Fifteen SKU eligibility','', 'Runtime checkout remains closed until dedicated payment configuration and release checks are complete.','', '| SKU | Variant ID | Price USD | Catalog eligible |','|---|---|---:|---|'];for(const p of report.products)for(const v of p.variants)eligibility.push(`| ${v.sku} | ${v.id} | ${v.price.toFixed(2)} | ${v.catalogEligible?'Yes':'No — awaiting photo confirmation'} |`);fs.writeFileSync('docs/sku-eligibility.md',eligibility.join('\n')+'\n');
+console.log(`${report.products.length} products; ${report.products.flatMap(p=>p.variants).length} SKUs; ${report.products.flatMap(p=>p.variants).filter(v=>v.catalogEligible).length} image-approved SKUs.`);

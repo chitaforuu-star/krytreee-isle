@@ -1,0 +1,296 @@
+{
+  "profile": "pg17",
+  "syntheticOnly": true,
+  "productionVersion": "17.6",
+  "productionVersionConfirmedByUser": true,
+  "versions": {
+    "server_version": "17.6",
+    "version": "PostgreSQL 17.6 on x86_64-windows, compiled by msvc-19.44.35213, 64-bit",
+    "current_user": "service_role",
+    "session_user": "authenticator"
+  },
+  "roles": [
+    {
+      "rolname": "anon",
+      "rolsuper": false,
+      "rolbypassrls": false
+    },
+    {
+      "rolname": "authenticated",
+      "rolsuper": false,
+      "rolbypassrls": false
+    },
+    {
+      "rolname": "authenticator",
+      "rolsuper": false,
+      "rolbypassrls": false
+    },
+    {
+      "rolname": "kry_owner",
+      "rolsuper": false,
+      "rolbypassrls": false
+    },
+    {
+      "rolname": "service_role",
+      "rolsuper": false,
+      "rolbypassrls": true
+    }
+  ],
+  "memberships": [
+    {
+      "granted_role": "anon",
+      "member": "authenticator",
+      "admin_option": false,
+      "inherit_option": "false",
+      "set_option": "true"
+    },
+    {
+      "granted_role": "authenticated",
+      "member": "authenticator",
+      "admin_option": false,
+      "inherit_option": "false",
+      "set_option": "true"
+    },
+    {
+      "granted_role": "service_role",
+      "member": "authenticator",
+      "admin_option": false,
+      "inherit_option": "false",
+      "set_option": "true"
+    }
+  ],
+  "rls": [
+    {
+      "relname": "orders",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false
+    },
+    {
+      "relname": "payment_facts",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false
+    },
+    {
+      "relname": "paypal_webhook_events",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false
+    }
+  ],
+  "constraints": [
+    {
+      "conname": "orders_capture_id_key",
+      "convalidated": true
+    },
+    {
+      "conname": "orders_fulfillment_ck",
+      "convalidated": true
+    },
+    {
+      "conname": "orders_internal_order_id_key",
+      "convalidated": true
+    },
+    {
+      "conname": "orders_operation_ck",
+      "convalidated": true
+    },
+    {
+      "conname": "orders_paypal_order_id_key",
+      "convalidated": true
+    },
+    {
+      "conname": "orders_pkey",
+      "convalidated": true
+    },
+    {
+      "conname": "orders_v2_complete_ck",
+      "convalidated": true
+    },
+    {
+      "conname": "payment_events_status_ck",
+      "convalidated": true
+    },
+    {
+      "conname": "payment_facts_environment_check",
+      "convalidated": true
+    },
+    {
+      "conname": "payment_facts_internal_order_id_fkey",
+      "convalidated": true
+    },
+    {
+      "conname": "payment_facts_pkey",
+      "convalidated": true
+    },
+    {
+      "conname": "paypal_webhook_events_paypal_event_id_key",
+      "convalidated": true
+    },
+    {
+      "conname": "paypal_webhook_events_pkey",
+      "convalidated": true
+    }
+  ],
+  "indexes": [
+    {
+      "tablename": "orders",
+      "indexname": "orders_capture_id_key",
+      "indexdef": "CREATE UNIQUE INDEX orders_capture_id_key ON public.orders USING btree (capture_id)"
+    },
+    {
+      "tablename": "orders",
+      "indexname": "orders_capture_request_uidx",
+      "indexdef": "CREATE UNIQUE INDEX orders_capture_request_uidx ON public.orders USING btree (capture_request_id) WHERE (capture_request_id IS NOT NULL)"
+    },
+    {
+      "tablename": "orders",
+      "indexname": "orders_checkout_request_uidx",
+      "indexdef": "CREATE UNIQUE INDEX orders_checkout_request_uidx ON public.orders USING btree (checkout_request_id) WHERE (checkout_request_id IS NOT NULL)"
+    },
+    {
+      "tablename": "orders",
+      "indexname": "orders_create_request_uidx",
+      "indexdef": "CREATE UNIQUE INDEX orders_create_request_uidx ON public.orders USING btree (create_request_id) WHERE (create_request_id IS NOT NULL)"
+    },
+    {
+      "tablename": "orders",
+      "indexname": "orders_created_at_idx",
+      "indexdef": "CREATE INDEX orders_created_at_idx ON public.orders USING btree (created_at DESC)"
+    },
+    {
+      "tablename": "orders",
+      "indexname": "orders_internal_order_id_key",
+      "indexdef": "CREATE UNIQUE INDEX orders_internal_order_id_key ON public.orders USING btree (internal_order_id)"
+    },
+    {
+      "tablename": "orders",
+      "indexname": "orders_payment_status_idx",
+      "indexdef": "CREATE INDEX orders_payment_status_idx ON public.orders USING btree (payment_status)"
+    },
+    {
+      "tablename": "orders",
+      "indexname": "orders_paypal_order_id_key",
+      "indexdef": "CREATE UNIQUE INDEX orders_paypal_order_id_key ON public.orders USING btree (paypal_order_id)"
+    },
+    {
+      "tablename": "orders",
+      "indexname": "orders_pkey",
+      "indexdef": "CREATE UNIQUE INDEX orders_pkey ON public.orders USING btree (id)"
+    },
+    {
+      "tablename": "orders",
+      "indexname": "orders_sku_idx",
+      "indexdef": "CREATE INDEX orders_sku_idx ON public.orders USING btree (sku)"
+    },
+    {
+      "tablename": "orders",
+      "indexname": "orders_variant_idx",
+      "indexdef": "CREATE INDEX orders_variant_idx ON public.orders USING btree (variant_id)"
+    },
+    {
+      "tablename": "payment_facts",
+      "indexname": "payment_facts_capture_idx",
+      "indexdef": "CREATE INDEX payment_facts_capture_idx ON public.payment_facts USING btree (capture_id, environment)"
+    },
+    {
+      "tablename": "payment_facts",
+      "indexname": "payment_facts_order_idx",
+      "indexdef": "CREATE INDEX payment_facts_order_idx ON public.payment_facts USING btree (paypal_order_id, environment)"
+    },
+    {
+      "tablename": "payment_facts",
+      "indexname": "payment_facts_pkey",
+      "indexdef": "CREATE UNIQUE INDEX payment_facts_pkey ON public.payment_facts USING btree (fact_key)"
+    },
+    {
+      "tablename": "paypal_webhook_events",
+      "indexname": "payment_events_recovery_idx",
+      "indexdef": "CREATE INDEX payment_events_recovery_idx ON public.paypal_webhook_events USING btree (processing_status, received_at)"
+    },
+    {
+      "tablename": "paypal_webhook_events",
+      "indexname": "paypal_webhook_events_event_type_idx",
+      "indexdef": "CREATE INDEX paypal_webhook_events_event_type_idx ON public.paypal_webhook_events USING btree (event_type)"
+    },
+    {
+      "tablename": "paypal_webhook_events",
+      "indexname": "paypal_webhook_events_paypal_event_id_key",
+      "indexdef": "CREATE UNIQUE INDEX paypal_webhook_events_paypal_event_id_key ON public.paypal_webhook_events USING btree (paypal_event_id)"
+    },
+    {
+      "tablename": "paypal_webhook_events",
+      "indexname": "paypal_webhook_events_pkey",
+      "indexdef": "CREATE UNIQUE INDEX paypal_webhook_events_pkey ON public.paypal_webhook_events USING btree (id)"
+    },
+    {
+      "tablename": "paypal_webhook_events",
+      "indexname": "paypal_webhook_events_processed_at_idx",
+      "indexdef": "CREATE INDEX paypal_webhook_events_processed_at_idx ON public.paypal_webhook_events USING btree (processed_at DESC)"
+    }
+  ],
+  "rpcs": [
+    {
+      "proname": "payment_apply",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "service_execute": true
+    },
+    {
+      "proname": "payment_claim",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "service_execute": true
+    },
+    {
+      "proname": "payment_event_result",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "service_execute": true
+    },
+    {
+      "proname": "payment_receive_event",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "service_execute": true
+    },
+    {
+      "proname": "payment_reserve",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "service_execute": true
+    }
+  ],
+  "diskBytes": 591061998,
+  "downloads": [
+    {
+      "source": "https://get.enterprisedb.com/postgresql/postgresql-17.6-1-windows-x64-binaries.zip",
+      "bytes": 329891687,
+      "sha256": "d378882abd001a186735acd6f6ba716bca6ccd192e800412d4fd15ed25376b3e",
+      "verification": "Official HTTPS source and exact size; locally calculated SHA-256 and full ZIP extraction verified, EDB publishes no independent checksum for this archive"
+    },
+    {
+      "source": "https://github.com/PostgREST/postgrest/releases/download/v16.7/postgrest-v16.7-windows-x86-64.zip",
+      "sha256": "a8961ea63ef2599247d8c3ad583f5880bc4cf1eb18f276a287700afefc81d5f2",
+      "verification": "Binary reused from PG15 test install; previously verified against official GitHub release asset digest"
+    }
+  ]
+}

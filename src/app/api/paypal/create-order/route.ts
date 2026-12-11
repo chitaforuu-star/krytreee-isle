@@ -1,91 +1,17 @@
-import { randomUUID } from "crypto";
-
 import { NextResponse } from "next/server";
-
-import {
-  getProductById,
-  getProductBySlug,
-  isProductPurchasable,
-} from "@/data/products";
-import { buildPendingOrderRecord } from "@/lib/paypal-fulfillment";
-import { createPaypalOrder, parseQuantity } from "@/lib/paypal-server";
-import {
-  getOrderByPayPalOrderId,
-  upsertOrderRecord,
-} from "@/lib/paypal-order-store";
-
+import { paymentRuntime } from "@/lib/payment-runtime";
+import { jsonBody, ownerHash, paymentFailure, paymentOrigin, sameOrigin } from "@/lib/payment-http";
+import { PaymentError } from "@/lib/payment-domain";
+import { DISPLAY_ONLY_RELEASE } from "@/data/store-mode";
 export async function POST(request: Request) {
   try {
-    const body = (await request.json().catch(() => null)) as
-      | { productId?: unknown; productSlug?: unknown; quantity?: unknown }
-      | null;
-    const quantity = parseQuantity(body?.quantity);
-    const productId =
-      typeof body?.productId === "string" ? body.productId.trim() : "";
-    const productSlug =
-      typeof body?.productSlug === "string" ? body.productSlug.trim() : "";
-    const productById = productId ? getProductById(productId) : undefined;
-    const productBySlug = productSlug
-      ? getProductBySlug(productSlug)
-      : undefined;
-    const product = productById ?? productBySlug;
-
-    if (!quantity) {
-      return NextResponse.json(
-        { error: "Quantity must be an integer between 1 and 4." },
-        { status: 400 }
-      );
-    }
-
-    if (!product || (productById && productBySlug && productById.id !== productBySlug.id)) {
-      return NextResponse.json(
-        { error: "The requested product is not available." },
-        { status: 404 }
-      );
-    }
-
-    if (!isProductPurchasable(product)) {
-      return NextResponse.json(
-        { error: "This product is not currently available for purchase." },
-        { status: 409 }
-      );
-    }
-
-    const developmentOrigin =
-      process.env.NODE_ENV === "production"
-        ? undefined
-        : new URL(request.url).origin;
-    const internalOrderId = randomUUID();
-    const order = await createPaypalOrder({
-      product,
-      quantity,
-      internalOrderId,
-      developmentOrigin,
-    });
-    const existing = await getOrderByPayPalOrderId(order.id);
-
-    if (!existing) {
-      await upsertOrderRecord(
-        buildPendingOrderRecord({
-          internalOrderId,
-          paypalOrderId: order.id,
-          product,
-          quantity,
-          createdAt: new Date().toISOString(),
-        })
-      );
-    }
-
-    return NextResponse.json({
-      approvalUrl: order.approvalUrl,
-      paypalOrderId: order.id,
-      internalOrderId,
-      amounts: order.amounts,
-    });
-  } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Unable to create PayPal order.";
-
-    return NextResponse.json({ error: message }, { status: 500 });
-  }
+    sameOrigin(request);
+    if (DISPLAY_ONLY_RELEASE) throw new PaymentError("ORDERING_NOT_OPEN", 503);
+    const body = await jsonBody(request);
+    if (process.env.PAYMENT_CREATE_ENABLED !== "true") throw new PaymentError("ORDERING_NOT_OPEN", 503);
+    const owner = ownerHash(request);
+    if (!owner) throw new PaymentError("CHECKOUT_SESSION_REQUIRED", 403);
+    const { engine } = paymentRuntime();
+    return NextResponse.json(await engine.create({ productId: body.productId, variantId: body.variantId, quantity: body.quantity, checkoutRequestId: body.checkoutRequestId, shippingCountryCode: body.shippingCountryCode }, owner, paymentOrigin(request)), { headers: { "Cache-Control": "no-store" } });
+  } catch (error) { return paymentFailure(error); }
 }

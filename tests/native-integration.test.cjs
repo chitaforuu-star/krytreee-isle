@@ -1,0 +1,102 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- Real native PostgreSQL and PostgREST integration; PayPal provider deliberately synthetic. */
+require('../scripts/register-ts.cjs');
+const {test,before,after}=require('node:test'),assert=require('node:assert/strict'),{randomUUID,createHmac}=require('node:crypto'),fs=require('node:fs');
+const {Client}=require('pg'),{createClient}=require('@supabase/supabase-js');
+const {nativeConfig}=require('../scripts/native-test-config.cjs');
+const {SupabasePaymentStore}=require('../src/lib/payment-supabase-store.ts');
+const {PaymentEngine}=require('../src/lib/payment-engine.ts');
+const {createSnapshot,hash,cents,amounts}=require('../src/lib/payment-domain.ts');
+const {getActiveProducts}=require('../src/data/products.ts');
+const c=nativeConfig(),ownerHash=hash('SYNTHETIC-NATIVE-BROWSER');
+const realFetch=global.fetch;
+global.fetch=(url,init)=>{assert.equal(new URL(typeof url==='string'?url:url.url??url).hostname,'127.0.0.1','Native integration never calls external services');return realFetch(url,init);};
+const makeStore=key=>new SupabasePaymentStore(createClient(c.api,key??c.serviceKey,{auth:{persistSession:false,autoRefreshToken:false}}));
+async function connect(role='service_role'){
+ const db=new Client({host:c.host,port:c.port,database:c.database,user:role==='kry_owner'?'kry_owner':'authenticator',password:role==='kry_owner'?c.ownerPassword:c.authPassword,application_name:'kry-native-tests'});await db.connect();
+ if(role!=='kry_owner')await db.query('set role '+role);return db;
+}
+class SyntheticProvider {
+ environment='sandbox';merchantId='SYNTHETIC-MERCHANT';orders=new Map();captureCalls=0;timeoutCreate=false;timeoutCapture=false;failGet=false;afterCapture=null;mutate=null;
+ async create(body,id){let r=[...this.orders.values()].find(r=>r.requestId===id);if(!r){r={...structuredClone(body),id:'NATIVE-'+randomUUID(),status:'APPROVED',requestId:id};r.purchase_units[0].payee={merchant_id:this.merchantId};r.purchase_units[0].shipping={name:{full_name:'Synthetic Buyer'},address:{address_line_1:'Synthetic Street',admin_area_2:'Synthetic City',postal_code:'00000',country_code:'US'}};this.orders.set(r.id,r);}if(this.timeoutCreate){this.timeoutCreate=false;throw Error('Injected provider timeout');}return{id:r.id,links:[{rel:'approve',href:'https://www.sandbox.paypal.com/checkoutnow?token='+r.id}]};}
+ async get(id){if(this.failGet){this.failGet=false;throw Error('Injected GET failure');}const r=structuredClone(this.orders.get(id));if(this.mutate)this.mutate(r);return r;}
+ async capture(id){this.captureCalls++;const r=this.orders.get(id);if(!r.purchase_units[0].payments){r.status='COMPLETED';r.purchase_units[0].payments={captures:[{id:'NATIVE-CAP-'+randomUUID(),status:'COMPLETED',amount:{value:r.purchase_units[0].amount.value,currency_code:'USD'}}]};}if(this.afterCapture)await this.afterCapture();if(this.timeoutCapture){this.timeoutCapture=false;throw Error('Injected capture timeout');}return structuredClone(r);}
+}
+function input(p='castle-charm',v='castle-charm-default',quantity=1){return{productId:p,variantId:v,quantity,shippingCountryCode:'US',checkoutRequestId:randomUUID()};}
+function setup(){const store=makeStore(),gateway=new SyntheticProvider();return{store,gateway,engine:new PaymentEngine(store,gateway,['US'])};}
+async function started(f,request=input()){const r=await f.engine.create(request,ownerHash,'http://127.0.0.1:3002');return await f.store.get('internal_order_id',r.internalOrderId);}
+function receipt(order,id=randomUUID()){return{paypal_event_id:id,event_type:'PAYMENT.CAPTURE.COMPLETED',resource_id:order.paypal_order_id,capture_id:null,environment:'sandbox',processing_status:'received',received_at:new Date().toISOString(),processed_at:null};}
+let leaseOrder,leaseStart,leaseToken,service;
+before(async()=>{service=await connect();const role=(await service.query('select current_user,session_user,r.rolsuper,r.rolbypassrls from pg_roles r where rolname=current_user')).rows[0];assert.equal(role.current_user,'service_role');assert.equal(role.session_user,'authenticator');assert.equal(role.rolsuper,false);const f=setup();leaseOrder=await started(f);leaseToken=randomUUID();await f.store.claim(leaseOrder.internal_order_id,'reconcile',leaseToken,new Date().toISOString());leaseStart=Date.now();});
+after(async()=>{await service?.end();global.fetch=realFetch;});
+
+test('real roles are non-superusers, RLS enabled, extension and original migrations installed',async()=>{
+ const roles=(await service.query("select rolname,rolsuper,rolbypassrls from pg_roles where rolname in ('anon','authenticated','service_role','authenticator','kry_owner')")).rows;assert.equal(roles.length,5);assert(roles.every(r=>!r.rolsuper));assert(roles.find(r=>r.rolname==='service_role').rolbypassrls);assert(roles.filter(r=>r.rolname!=='service_role').every(r=>!r.rolbypassrls));
+ const tables=(await service.query("select relrowsecurity from pg_class where oid in ('public.orders'::regclass,'public.paypal_webhook_events'::regclass,'public.payment_facts'::regclass)")).rows;assert.equal(tables.length,3);assert(tables.every(r=>r.relrowsecurity));assert.equal((await service.query("select count(*)::int as n from pg_extension where extname='pgcrypto'")).rows[0].n,1);
+ const memberships=(await service.query("select current_setting('server_version_num')::int as version,case when current_setting('server_version_num')::int>=160000 then (to_jsonb(am)->>'set_option')::boolean else true end as set_option,case when current_setting('server_version_num')::int>=160000 then (to_jsonb(am)->>'inherit_option')::boolean else null end as inherit_option from pg_auth_members am join pg_roles r on r.oid=am.roleid join pg_roles m on m.oid=am.member where r.rolname='service_role' and m.rolname='authenticator'")).rows[0];assert(memberships);assert.equal(memberships.set_option,true);if(memberships.version>=160000)assert.equal(memberships.inherit_option,false);
+ const routines=(await service.query("select p.proname,p.prosecdef,p.proconfig,has_function_privilege('anon',p.oid,'EXECUTE') anon_exec,has_function_privilege('authenticated',p.oid,'EXECUTE') auth_exec,has_function_privilege('service_role',p.oid,'EXECUTE') service_exec from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname in ('payment_reserve','payment_claim','payment_apply','payment_receive_event','payment_event_result') order by 1")).rows;assert.equal(routines.length,5);assert(routines.every(r=>r.prosecdef&&r.proconfig?.includes('search_path=pg_catalog')&&!r.anon_exec&&!r.auth_exec&&r.service_exec));
+ const indexes=(await service.query("select indexname from pg_indexes where schemaname='public'")).rows.map(r=>r.indexname);for(const n of ['orders_checkout_request_uidx','orders_create_request_uidx','orders_capture_request_uidx'])assert(indexes.includes(n));
+});
+test('HTTP anon/authenticated denied; invalid API key and JWT rejected; SQL RLS default deny proven',async()=>{
+ for(const key of [c.anonKey,c.authenticatedKey]){const client=createClient(c.api,key,{auth:{persistSession:false}});for(const table of ['orders','payment_facts','paypal_webhook_events'])assert((await client.from(table).select('*')).error);assert((await client.rpc('payment_claim',{p_id:'SYNTHETIC',p_kind:'capture',p_token:randomUUID()})).error);}
+ const r=await fetch(c.api+'/rest/v1/orders',{headers:{apikey:'invalid',Authorization:'Bearer '+c.serviceKey}});assert.equal(r.status,401);
+ const jwt=await fetch(c.api+'/rest/v1/orders',{headers:{apikey:c.anonKey,Authorization:'Bearer invalid.jwt.value'}});assert.equal(jwt.status,401);
+ const pieces=c.anonKey.split('.');pieces[1]=Buffer.from(JSON.stringify({role:'service_role',exp:Math.floor(Date.now()/1000)+3600})).toString('base64url');const forged=await fetch(c.api+'/rest/v1/orders',{headers:{apikey:c.anonKey,Authorization:'Bearer '+pieces.join('.')}});assert.equal(forged.status,401);
+ const expiredBody=Buffer.from(JSON.stringify({alg:'HS256',typ:'JWT'})).toString('base64url')+'.'+Buffer.from(JSON.stringify({role:'service_role',exp:1})).toString('base64url');const expiredToken=expiredBody+'.'+createHmac('sha256',c.jwtSecret).update(expiredBody).digest('base64url');assert.equal((await fetch(c.api+'/rest/v1/orders',{headers:{apikey:c.serviceKey,Authorization:'Bearer '+expiredToken}})).status,401);
+ // Separate synthetic probe proves RLS default deny without granting access to any payment table.
+ const db=await connect('kry_owner');const probe='native_rls_'+randomUUID().replaceAll('-','');try{await db.query('create table public.'+probe+'(id integer primary key)');await db.query('alter table public.'+probe+' enable row level security');await db.query('insert into public.'+probe+' values(1)');await db.query('grant select on public.'+probe+' to anon,authenticated');for(const role of ['anon','authenticated']){const reader=await connect(role);try{assert.equal((await reader.query('select count(*)::int as n from public.'+probe)).rows[0].n,0);}finally{await reader.end();}}}finally{await db.query('drop table if exists public.'+probe);await db.end();}
+ const anon=await connect('anon');try{await assert.rejects(anon.query('select * from public.orders'));}finally{await anon.end();}
+});
+test('HTTP RPC errors, constraints, immutable snapshots and append-only facts',async()=>{
+ const store=makeStore();await assert.rejects(store.reserve({...createSnapshot(input(),ownerHash,'sandbox',new Date().toISOString()),total_amount:'0.01'}));
+ const f=setup(),o=await started(f);await f.engine.capture(o.paypal_order_id,ownerHash);
+ await assert.rejects(service.query('update public.orders set unit_price=0.01 where internal_order_id=$1',[o.internal_order_id]));await assert.rejects(service.query('delete from public.orders where internal_order_id=$1',[o.internal_order_id]));await assert.rejects(service.query('update public.payment_facts set amount=$1 where internal_order_id=$2',['0.01',o.internal_order_id]));
+ const client=createClient(c.api,c.serviceKey,{auth:{persistSession:false}});assert((await client.rpc('payment_claim',{p_id:o.internal_order_id,p_kind:'FORGED',p_token:randomUUID()})).error);
+});
+test('native configuration and actual runtime store use loopback HTTP; production/Preview reject native mode',async()=>{
+ const {sandboxConfig}=require('../scripts/sandbox-config.cjs');const file=c.root+'/private/config-validation.env';
+ const config={PAYMENT_MODE:'sandbox',PAYMENT_CREATE_ENABLED:'false',PAYMENT_DATABASE_MODE:'supabase',PAYMENTS_TEST_RUNTIME:'native-loopback',PAYMENTS_TEST_DATABASE_CONFIRMED:'true',PAYMENTS_TEST_PROJECT_REF:c.projectRef,PAYMENTS_TEST_SUPABASE_URL:c.api,PAYMENTS_TEST_SUPABASE_SERVICE_ROLE_KEY:c.serviceKey,PAYMENTS_SANDBOX_CLIENT_ID:'SYNTHETIC-NATIVE-CLIENT',PAYMENTS_SANDBOX_CLIENT_SECRET:'SYNTHETIC-NATIVE-SECRET',PAYMENTS_SANDBOX_MERCHANT_ID:'SYNTHETIC-MERCHANT',PAYMENTS_SANDBOX_WEBHOOK_ID:'SYNTHETIC-WEBHOOK',SITE_URL:'http://127.0.0.1:3002',PAYMENT_SHIPPING_COUNTRIES:'US'};
+ const keys=[...Object.keys(config),'NODE_ENV','VERCEL_ENV'];const saved=Object.fromEntries(keys.map(k=>[k,process.env[k]]));
+ try{delete process.env.VERCEL_ENV;process.env.NODE_ENV='test';fs.writeFileSync(file,Object.entries(config).map(([k,v])=>k+'='+v).join('\n'));assert.equal(sandboxConfig(file).PAYMENTS_TEST_RUNTIME,'native-loopback');Object.assign(process.env,config);const runtime=require('../src/lib/payment-runtime.ts');assert.equal(await runtime.paymentRuntime().store.get('internal_order_id','SYNTHETIC-NONEXISTENT'),null);assert.equal(runtime.paymentAvailability().available,false);
+  process.env.NODE_ENV='production';assert.throws(()=>sandboxConfig(file));assert.throws(()=>runtime.paymentRuntime());process.env.NODE_ENV='test';process.env.VERCEL_ENV='preview';assert.throws(()=>sandboxConfig(file));assert.throws(()=>runtime.paymentRuntime());
+ }finally{for(const k of keys){if(saved[k]===undefined)delete process.env[k];else process.env[k]=saved[k];}}
+});
+test('real row lock blocks a separate HTTP transaction; concurrent leases have one winner',async()=>{
+ const f=setup(),o=await started(f),db=await connect();let finished=false;try{await db.query('begin');await db.query('select internal_order_id from public.orders where internal_order_id=$1 for update',[o.internal_order_id]);const pending=f.store.claim(o.internal_order_id,'reconcile',randomUUID(),new Date().toISOString()).then(r=>{finished=true;return r;});await new Promise(r=>setTimeout(r,250));assert.equal(finished,false);const waits=(await service.query("select count(*)::int as n from pg_locks where not granted and locktype='transactionid'")).rows[0].n;assert(waits>0);await db.query('commit');assert(await pending);}finally{await db.end();}
+ const next=await started(setup());const outcomes=await Promise.all(Array.from({length:8},()=>makeStore().claim(next.internal_order_id,'capture',randomUUID(),new Date().toISOString())));assert.equal(outcomes.filter(Boolean).length,1);
+});
+test('actual SQL connection exit rolls back an uncommitted lease, HTTP caller can recover',async()=>{
+ const f=setup(),o=await started(f),db=await connect();await db.query('begin');await db.query('select public.payment_claim($1,$2,$3)',[o.internal_order_id,'capture',randomUUID()]);await db.end();assert(await f.store.claim(o.internal_order_id,'reconcile',randomUUID(),new Date().toISOString()));
+});
+test('expired persisted Create request stops automatic replay over real HTTP',async()=>{
+ const f=setup(),i=input(),o=createSnapshot(i,ownerHash,'sandbox',new Date().toISOString());await f.store.reserve(o);const t=randomUUID();await f.store.claim(o.internal_order_id,'create',t,new Date().toISOString());await f.store.apply(o.internal_order_id,t,{create_started_at:new Date(Date.now()-7*3600000).toISOString()},new Date().toISOString());const r=await f.engine.create(i,ownerHash,'http://127.0.0.1:3002');assert.equal(r.paymentStatus,'REVIEW_REQUIRED');assert.equal(f.gateway.orders.size,0);
+});
+test('same HTTP Create ID, provider replay and duplicate Capture retain one payment identity',async()=>{
+ const f=setup(),i=input();f.gateway.timeoutCreate=true;await assert.rejects(f.engine.create(i,ownerHash,'http://127.0.0.1:3002'));const a=await f.engine.create(i,ownerHash,'http://127.0.0.1:3002');assert.equal(f.gateway.orders.size,1);const b=await f.engine.create(i,ownerHash,'http://127.0.0.1:3002');assert.equal(a.internalOrderId,b.internalOrderId);const o=await f.store.get('internal_order_id',a.internalOrderId);await f.engine.capture(o.paypal_order_id,ownerHash);await f.engine.capture(o.paypal_order_id,ownerHash);assert.equal(f.gateway.captureCalls,1);
+});
+test('concurrent HTTP Create and Capture requests have a single owner',async()=>{
+ const f=setup(),i=input();const results=await Promise.allSettled(Array.from({length:6},()=>f.engine.create(i,ownerHash,'http://127.0.0.1:3002')));const created=results.find(r=>r.status==='fulfilled');assert(created);assert.equal(f.gateway.orders.size,1);const o=await f.store.get('internal_order_id',created.value.internalOrderId);const captures=await Promise.allSettled(Array.from({length:6},()=>f.engine.capture(o.paypal_order_id,ownerHash)));assert(captures.some(r=>r.status==='fulfilled'));assert.equal(f.gateway.captureCalls,1);assert.equal((await f.store.get('internal_order_id',o.internal_order_id)).fulfillment_status,'READY');
+});
+test('Capture and Webhook concurrency over real HTTP commits one verified order/event',async()=>{
+ const f=setup(),o=await started(f);await f.gateway.capture(o.paypal_order_id);const e=receipt(o);e.capture_id=(await f.gateway.get(o.paypal_order_id)).purchase_units[0].payments.captures[0].id;
+ await Promise.allSettled([f.engine.capture(o.paypal_order_id,ownerHash),f.engine.webhook(e)]);await f.engine.webhook(e);assert.equal((await f.engine.webhook(e)).duplicate,true);assert.equal((await f.store.get('internal_order_id',o.internal_order_id)).fulfillment_status,'READY');assert.equal((await f.store.getEvent(e.paypal_event_id)).processing_status,'processed');
+});
+test('all five RPCs: received event fails transiently then recovers with atomic order completion',async()=>{
+ const f=setup(),o=await started(f);await f.gateway.capture(o.paypal_order_id);const e=receipt(o);f.gateway.failGet=true;await assert.rejects(f.engine.webhook(e));assert.equal((await f.store.getEvent(e.paypal_event_id)).processing_status,'retryable');await f.engine.recoverEvent(e.paypal_event_id);assert.equal((await f.store.getEvent(e.paypal_event_id)).processing_status,'processed');assert.equal((await f.store.get('internal_order_id',o.internal_order_id)).fulfillment_status,'READY');
+});
+test('real database permission failure after synthetic debit recovers without second Capture',async()=>{
+ const f=setup(),o=await started(f),ddl=await connect('kry_owner');try{f.gateway.afterCapture=()=>ddl.query('revoke insert on public.payment_facts from service_role');await assert.rejects(f.engine.capture(o.paypal_order_id,ownerHash));assert.equal((await f.store.get('internal_order_id',o.internal_order_id)).payment_status,'CAPTURE_UNKNOWN');}finally{await ddl.query('grant insert on public.payment_facts to service_role');await ddl.end();}f.gateway.afterCapture=null;assert.equal((await f.engine.reconcile(o.paypal_order_id,ownerHash)).paymentStatus,'COMPLETED');assert.equal(f.gateway.captureCalls,1);
+});
+test('HTTP persistence records abnormal capture facts without overwriting snapshot or READY',async()=>{
+ const f=setup(),o=await started(f);await f.gateway.capture(o.paypal_order_id);f.gateway.mutate=r=>{r.purchase_units[0].payments.captures[0].amount={value:'99.99',currency_code:'EUR'};};const r=await f.engine.reconcile(o.paypal_order_id,ownerHash);assert.equal(r.reviewRequired,true);assert.equal(r.doNotRepay,true);assert.equal(r.totalAmount,'46.89');const facts=(await service.query('select amount,currency,reason from public.payment_facts where internal_order_id=$1',[o.internal_order_id])).rows;assert(facts.some(f=>f.amount==='99.99'&&f.currency==='EUR'&&f.reason));
+});
+test('legacy saved amounts and old upsert remain compatible through actual HTTP',async()=>{
+ const f=setup(),id=randomUUID(),pid='NATIVE-LEGACY-'+randomUUID();await service.query("insert into public.orders(internal_order_id,paypal_order_id,payment_status,product_name,quantity,item_subtotal,shipping_amount,total_amount,currency) values($1,$2,'CREATED','Synthetic Historical Product',1,68,12.99,80.99,'USD') on conflict(paypal_order_id) do update set total_amount=excluded.total_amount",[id,pid]);
+ f.gateway.orders.set(pid,{id:pid,status:'APPROVED',purchase_units:[{custom_id:JSON.stringify({internalOrderId:id,quantity:1}),payee:{merchant_id:f.gateway.merchantId},amount:{value:'80.99',currency_code:'USD',breakdown:{item_total:{value:'68.00',currency_code:'USD'},shipping:{value:'12.99',currency_code:'USD'}}},items:[{name:'Synthetic Historical Product',quantity:'1',unit_amount:{value:'68.00',currency_code:'USD'}}],shipping:{name:{full_name:'Synthetic Buyer'},address:{address_line_1:'Synthetic Street',admin_area_2:'Synthetic City',postal_code:'00000',country_code:'US'}}}]});const result=await f.engine.capture(pid);assert.equal(result.totalAmount,'80.99');assert.equal(result.sku,null);
+});
+for(const p of getActiveProducts())for(const v of p.variants.filter(v=>v.checkoutEnabled))for(let q=1;q<=4;q++)test(`native HTTP price and settlement: ${v.sku} × ${q}`,async()=>{
+ const f=setup(),o=await started(f,input(p.id,v.id,q));const r=await f.engine.capture(o.paypal_order_id,ownerHash);const t=amounts(cents(v.price),q);assert.equal(r.totalAmount,t.totalAmount);assert.equal(r.shippingAmount,t.shippingAmount);assert.equal(r.sku,v.sku);assert.equal(r.variantId,v.id);assert.equal(r.fulfillmentStatus,'READY');
+});
+test('actual 60-second lease expires, takeover succeeds and old token cannot write',async()=>{
+ const remaining=61000-(Date.now()-leaseStart);if(remaining>0)await new Promise(r=>setTimeout(r,remaining));const f=makeStore(),next=randomUUID();assert(await f.claim(leaseOrder.internal_order_id,'reconcile',next,new Date().toISOString()));await assert.rejects(f.apply(leaseOrder.internal_order_id,leaseToken,{payment_status:'FAILED'},new Date().toISOString()));await f.apply(leaseOrder.internal_order_id,next,{},new Date().toISOString());
+ const row=(await service.query('select operation_token from public.orders where internal_order_id=$1',[leaseOrder.internal_order_id])).rows[0];assert.equal(row.operation_token,null);
+});

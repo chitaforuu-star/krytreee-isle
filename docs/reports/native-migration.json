@@ -1,0 +1,30 @@
+{
+  "version": {
+    "version": "PostgreSQL 15.20, compiled by Visual C++ build 1944, 64-bit",
+    "migration_role": "kry_owner"
+  },
+  "migration": [
+    {
+      "file": "supabase/schema.sql",
+      "sha256": "44d8f55dce5ca59f2208849b5200f2dab072acc0287126364690ca0e14ac4c8b",
+      "executedUnmodified": true
+    },
+    {
+      "file": "supabase/migrations/20261209_01_payment_expand.sql",
+      "sha256": "41c587d7748ca0762aa36b1df79c02e63989caf66c84dc228b6d7ea4f7e3bb5d",
+      "executedUnmodified": true
+    },
+    {
+      "file": "supabase/migrations/20261209_02_payment_rpcs.sql",
+      "sha256": "0026860cd29355566e4fa1d188cebfbec0043c2b7df8536e6aabf5d986d9940b",
+      "executedUnmodified": true
+    },
+    {
+      "file": "supabase/migrations/20260829_secure_payment_tables.sql",
+      "sha256": "91d9d6363d53b55b9e6faf74f7057cf3882da9654eeab173f4c6c7eb2c4aa2aa",
+      "executedUnmodified": true,
+      "note": "Historical server-only grants also already present in baseline; original historical file additionally executed after V2 on primary. Separate legacy-upgrade database tests full chronological order."
+    }
+  ],
+  "productionVersionNotProvided": true
+}

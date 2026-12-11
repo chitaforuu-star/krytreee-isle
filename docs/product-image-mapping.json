@@ -1,0 +1,614 @@
+{
+  "products": [
+    {
+      "productId": "castle-charm",
+      "name": "Gothic Castle Chapel",
+      "price": 28.9,
+      "images": [
+        "/products/v2/chapel-1.jpg",
+        "/products/v2/chapel-2.png",
+        "/products/v2/chapel-3.jpg",
+        "/products/v2/chapel-4.jpg",
+        "/products/v2/chapel-5.png",
+        "/products/v2/chapel-6.jpg",
+        "/products/v2/chapel-7.jpg",
+        "/products/v2/chapel-8.jpg",
+        "/products/v2/chapel-9.jpg",
+        "/products/v2/chapel-10.jpg"
+      ],
+      "coverImage": "/products/v2/chapel-1.jpg",
+      "variants": [
+        {
+          "id": "castle-charm-default",
+          "productId": "castle-charm",
+          "sku": "KRY-GCC",
+          "label": "Gothic Castle Chapel",
+          "price": 28.9,
+          "shipping": 8.99,
+          "status": "available",
+          "checkoutEnabled": true,
+          "images": [
+            "/products/v2/chapel-1.jpg",
+            "/products/v2/chapel-2.png",
+            "/products/v2/chapel-3.jpg",
+            "/products/v2/chapel-4.jpg",
+            "/products/v2/chapel-5.png",
+            "/products/v2/chapel-6.jpg",
+            "/products/v2/chapel-7.jpg",
+            "/products/v2/chapel-8.jpg",
+            "/products/v2/chapel-9.jpg",
+            "/products/v2/chapel-10.jpg"
+          ],
+          "imageStatus": "matched",
+          "compatibility": "baby-size",
+          "catalogEligible": true
+        }
+      ]
+    },
+    {
+      "productId": "fish-tank-charm",
+      "name": "Mini Aquarium Charm",
+      "price": 29.9,
+      "images": [
+        "/products/v2/aquarium-1.png",
+        "/products/v2/aquarium-2.jpg",
+        "/products/v2/aquarium-3.png"
+      ],
+      "coverImage": "/products/v2/aquarium-1.png",
+      "variants": [
+        {
+          "id": "fish-tank-charm-default",
+          "productId": "fish-tank-charm",
+          "sku": "KRY-MAC",
+          "label": "Mini Aquarium Charm",
+          "price": 29.9,
+          "shipping": 8.99,
+          "status": "available",
+          "checkoutEnabled": true,
+          "images": [
+            "/products/v2/aquarium-1.png",
+            "/products/v2/aquarium-2.jpg",
+            "/products/v2/aquarium-3.png"
+          ],
+          "imageStatus": "matched",
+          "compatibility": "baby-size",
+          "catalogEligible": true
+        }
+      ]
+    },
+    {
+      "productId": "demogorgon-hood",
+      "name": "Demogorgon Hood",
+      "price": 19.9,
+      "images": [
+        "/products/v2/dh-overview-1.jpg"
+      ],
+      "coverImage": "/products/v2/dh-overview-1.jpg",
+      "variants": [
+        {
+          "id": "demogorgon-hood-cat",
+          "productId": "demogorgon-hood",
+          "sku": "KRY-DH-CAT",
+          "label": "Cat",
+          "price": 19.9,
+          "shipping": 8.99,
+          "status": "available",
+          "checkoutEnabled": true,
+          "images": [
+            "/products/v2/dh-cat-1.jpg",
+            "/products/v2/dh-cat-2.jpg"
+          ],
+          "imageStatus": "matched",
+          "compatibility": "baby-size",
+          "catalogEligible": true
+        },
+        {
+          "id": "demogorgon-hood-dog",
+          "productId": "demogorgon-hood",
+          "sku": "KRY-DH-DOG",
+          "label": "Dog",
+          "price": 19.9,
+          "shipping": 8.99,
+          "status": "available",
+          "checkoutEnabled": true,
+          "images": [
+            "/products/v2/dh-dog-1.jpg",
+            "/products/v2/dh-dog-2.jpg"
+          ],
+          "imageStatus": "matched",
+          "compatibility": "baby-size",
+          "catalogEligible": true
+        },
+        {
+          "id": "demogorgon-hood-lamb",
+          "productId": "demogorgon-hood",
+          "sku": "KRY-DH-LAMB",
+          "label": "Lamb",
+          "price": 19.9,
+          "shipping": 8.99,
+          "status": "available",
+          "checkoutEnabled": true,
+          "images": [
+            "/products/v2/dh-lamb-1.jpg",
+            "/products/v2/dh-lamb-2.jpg"
+          ],
+          "imageStatus": "matched",
+          "compatibility": "baby-size",
+          "catalogEligible": true
+        }
+      ]
+    },
+    {
+      "productId": "little-elephant-slide",
+      "name": "Little Elephant Slide",
+      "price": 28.9,
+      "images": [
+        "/products/v2/els-overview-1.png"
+      ],
+      "coverImage": "/products/v2/els-overview-1.png",
+      "variants": [
+        {
+          "id": "little-elephant-slide-pink",
+          "productId": "little-elephant-slide",
+          "sku": "KRY-ELS-PINK",
+          "label": "Pink",
+          "price": 28.9,
+          "shipping": 8.99,
+          "status": "available",
+          "checkoutEnabled": true,
+          "images": [
+            "/products/v2/els-pink-1.png"
+          ],
+          "imageStatus": "matched",
+          "compatibility": "baby-size",
+          "catalogEligible": true
+        },
+        {
+          "id": "little-elephant-slide-blue",
+          "productId": "little-elephant-slide",
+          "sku": "KRY-ELS-BLUE",
+          "label": "Blue",
+          "price": 28.9,
+          "shipping": 8.99,
+          "status": "available",
+          "checkoutEnabled": true,
+          "images": [
+            "/products/v2/els-blue-1.png",
+            "/products/v2/els-blue-2.png"
+          ],
+          "imageStatus": "matched",
+          "compatibility": "baby-size",
+          "catalogEligible": true
+        },
+        {
+          "id": "little-elephant-slide-yellow",
+          "productId": "little-elephant-slide",
+          "sku": "KRY-ELS-YELLOW",
+          "label": "Yellow",
+          "price": 28.9,
+          "shipping": 8.99,
+          "status": "available",
+          "checkoutEnabled": true,
+          "images": [
+            "/products/v2/els-yellow-1.png",
+            "/products/v2/els-yellow-2.png",
+            "/products/v2/els-yellow-3.png",
+            "/products/v2/els-yellow-4.png",
+            "/products/v2/els-yellow-5.png",
+            "/products/v2/els-yellow-6.png"
+          ],
+          "imageStatus": "matched",
+          "compatibility": "baby-size",
+          "catalogEligible": true
+        }
+      ]
+    },
+    {
+      "productId": "polka-dot-macaron-house",
+      "name": "Polka Dot Macaron House",
+      "price": 29.9,
+      "images": [
+        "/products/v2/pmh-mint-1.jpg",
+        "/products/v2/pmh-mint-2.jpg",
+        "/products/v2/pmh-mint-3.jpg"
+      ],
+      "coverImage": "/products/v2/pmh-mint-1.jpg",
+      "variants": [
+        {
+          "id": "polka-dot-macaron-house-pink",
+          "productId": "polka-dot-macaron-house",
+          "sku": "KRY-PMH-PINK",
+          "label": "Pink",
+          "price": 29.9,
+          "shipping": 8.99,
+          "status": "available",
+          "checkoutEnabled": true,
+          "images": [
+            "/products/v2/pmh-pink-1.jpg"
+          ],
+          "imageStatus": "matched",
+          "compatibility": "baby-size",
+          "catalogEligible": true
+        },
+        {
+          "id": "polka-dot-macaron-house-mint",
+          "productId": "polka-dot-macaron-house",
+          "sku": "KRY-PMH-MINT",
+          "label": "Mint Green",
+          "price": 29.9,
+          "shipping": 8.99,
+          "status": "available",
+          "checkoutEnabled": true,
+          "images": [
+            "/products/v2/pmh-mint-1.jpg",
+            "/products/v2/pmh-mint-2.jpg",
+            "/products/v2/pmh-mint-3.jpg"
+          ],
+          "imageStatus": "matched",
+          "compatibility": "baby-size",
+          "catalogEligible": true
+        },
+        {
+          "id": "polka-dot-macaron-house-blue",
+          "productId": "polka-dot-macaron-house",
+          "sku": "KRY-PMH-BLUE",
+          "label": "Blue",
+          "price": 29.9,
+          "shipping": 8.99,
+          "status": "available",
+          "checkoutEnabled": true,
+          "images": [
+            "/products/v2/pmh-blue-main.png"
+          ],
+          "imageStatus": "matched",
+          "compatibility": "baby-size",
+          "catalogEligible": true
+        }
+      ]
+    },
+    {
+      "productId": "pearlescent-pelicans-foot-shell-charm",
+      "name": "Pearlescent Pelican's Foot Shell Charm",
+      "price": 19.9,
+      "images": [
+        "/products/v2/shell-general-1.png",
+        "/products/v2/shell-general-2.png",
+        "/products/v2/shell-general-3.png",
+        "/products/v2/shell-general-4.png",
+        "/products/v2/shell-general-5.png",
+        "/products/v2/shell-general-6.png",
+        "/products/v2/shell-general-7.png",
+        "/products/v2/shell-general-8.png"
+      ],
+      "coverImage": "/products/v2/shell-general-1.png",
+      "variants": [
+        {
+          "id": "pearlescent-pelicans-foot-shell-charm-baby",
+          "productId": "pearlescent-pelicans-foot-shell-charm",
+          "sku": "KRY-PFS-BABY",
+          "label": "Baby Size",
+          "price": 29.9,
+          "shipping": 8.99,
+          "status": "available",
+          "checkoutEnabled": true,
+          "images": [
+            "/products/v2/shell-baby-main.jpg",
+            "/products/v2/shell-baby-detail.jpg"
+          ],
+          "imageStatus": "matched",
+          "compatibility": "baby-size",
+          "catalogEligible": true
+        },
+        {
+          "id": "pearlescent-pelicans-foot-shell-charm-triplet",
+          "productId": "pearlescent-pelicans-foot-shell-charm",
+          "sku": "KRY-PFS-TRIPLET",
+          "label": "Triplet Baby Size",
+          "price": 19.9,
+          "shipping": 8.99,
+          "status": "available",
+          "checkoutEnabled": true,
+          "images": [
+            "/products/v2/shell-triplet-main.png"
+          ],
+          "imageStatus": "matched",
+          "compatibility": "triplet-baby-size",
+          "catalogEligible": true
+        }
+      ]
+    },
+    {
+      "productId": "red-cookie-treehouse",
+      "name": "Red Cookie Treehouse",
+      "price": 29.9,
+      "images": [
+        "/products/v2/red-treehouse-2.jpg",
+        "/products/v2/red-treehouse-1.jpg",
+        "/products/v2/red-treehouse-3.jpg"
+      ],
+      "coverImage": "/products/v2/red-treehouse-2.jpg",
+      "variants": [
+        {
+          "id": "red-cookie-treehouse-default",
+          "productId": "red-cookie-treehouse",
+          "sku": "KRY-RCT",
+          "label": "Red Cookie Treehouse",
+          "price": 29.9,
+          "shipping": 8.99,
+          "status": "available",
+          "checkoutEnabled": true,
+          "images": [
+            "/products/v2/red-treehouse-2.jpg",
+            "/products/v2/red-treehouse-1.jpg",
+            "/products/v2/red-treehouse-3.jpg"
+          ],
+          "imageStatus": "matched",
+          "compatibility": "baby-size",
+          "catalogEligible": true
+        }
+      ]
+    },
+    {
+      "productId": "chocolate-cookie-treehouse",
+      "name": "Chocolate Cookie Treehouse",
+      "price": 29,
+      "images": [
+        "/products/v2/chocolate-treehouse-main.jpg",
+        "/products/v2/chocolate-treehouse-2.jpg",
+        "/products/v2/chocolate-treehouse-3.jpg",
+        "/products/v2/chocolate-treehouse-4.jpg"
+      ],
+      "coverImage": "/products/v2/chocolate-treehouse-main.jpg",
+      "variants": [
+        {
+          "id": "chocolate-cookie-treehouse-default",
+          "productId": "chocolate-cookie-treehouse",
+          "sku": "KRY-CCT",
+          "label": "Chocolate Cookie Treehouse",
+          "price": 29,
+          "shipping": 8.99,
+          "status": "available",
+          "checkoutEnabled": true,
+          "images": [
+            "/products/v2/chocolate-treehouse-main.jpg",
+            "/products/v2/chocolate-treehouse-2.jpg",
+            "/products/v2/chocolate-treehouse-3.jpg",
+            "/products/v2/chocolate-treehouse-4.jpg"
+          ],
+          "imageStatus": "matched",
+          "compatibility": "baby-size",
+          "catalogEligible": true
+        }
+      ]
+    }
+  ],
+  "files": [
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\达达头套-小猫\\微信图片_20260604061132_26_130.jpg",
+      "publicPath": "/products/v2/dh-cat-1.jpg"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\达达头套-小猫\\微信图片_20260604061135_28_130.jpg",
+      "publicPath": "/products/v2/dh-cat-2.jpg"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\达达头套-小狗\\微信图片_20260604061138_31_130.jpg",
+      "publicPath": "/products/v2/dh-dog-1.jpg"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\达达头套-小狗\\微信图片_20260604061139_32_130.jpg",
+      "publicPath": "/products/v2/dh-dog-2.jpg"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\达达头套-小羊\\微信图片_20260604061136_29_130.jpg",
+      "publicPath": "/products/v2/dh-lamb-1.jpg"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\达达头套-小羊\\微信图片_20260604061137_30_130.jpg",
+      "publicPath": "/products/v2/dh-lamb-2.jpg"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\小象滑梯\\粉色小象\\C4F7F1E89C9F83F1AA1A1E4B1CF3BBB4.png",
+      "publicPath": "/products/v2/els-pink-1.png"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\小象滑梯\\蓝色小象\\242C54CF3CB0A9AF8CF0D9B192471284.png",
+      "publicPath": "/products/v2/els-blue-1.png"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\小象滑梯\\蓝色小象\\1597F503080716370C13FF71FA22DF3B.png",
+      "publicPath": "/products/v2/els-blue-2.png"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\小象滑梯\\黄色小象\\1BE1860DCC210E0960C969CCA8F2F7D7.png",
+      "publicPath": "/products/v2/els-yellow-1.png"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\小象滑梯\\黄色小象\\4230CAEE98624EA83CA86A18D69020A6.png",
+      "publicPath": "/products/v2/els-yellow-2.png"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\小象滑梯\\黄色小象\\48B66C18C67B0FAF27C0E1C1EB0B4EA2.png",
+      "publicPath": "/products/v2/els-yellow-3.png"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\小象滑梯\\黄色小象\\759837D2D83EBF2F49691CD19502C4E5.png",
+      "publicPath": "/products/v2/els-yellow-4.png"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\小象滑梯\\黄色小象\\89F60F857A1EEAD9AAABFF3B2E187DE8.png",
+      "publicPath": "/products/v2/els-yellow-5.png"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\小象滑梯\\黄色小象\\CE7201BFA2175DEB4D8EC74CECAB11DB.png",
+      "publicPath": "/products/v2/els-yellow-6.png"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\波点小屋马卡龙系列小屋\\波点马卡龙粉色小屋.jpg",
+      "publicPath": "/products/v2/pmh-pink-1.jpg"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\波点小屋马卡龙系列小屋\\波点马卡龙薄荷绿小屋.jpg",
+      "publicPath": "/products/v2/pmh-mint-1.jpg"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\波点小屋马卡龙系列小屋\\波点马卡龙薄荷绿小屋 (2).jpg",
+      "publicPath": "/products/v2/pmh-mint-2.jpg"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\波点小屋马卡龙系列小屋\\波点马卡龙薄荷绿小屋 (3).jpg",
+      "publicPath": "/products/v2/pmh-mint-3.jpg"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\城堡教堂\\森贝尔城堡教堂挂件适用于站宝-主图.jpg",
+      "publicPath": "/products/v2/chapel-1.jpg"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\城堡教堂\\7491EB86A590953251E9F4467F3BEB9C.png",
+      "publicPath": "/products/v2/chapel-2.png"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\城堡教堂\\7d2b6e7df79934fa03d984f7f15b7281.jpg",
+      "publicPath": "/products/v2/chapel-3.jpg"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\城堡教堂\\ae7ddd2ec24a853795ad0ecadadb2eec.jpg",
+      "publicPath": "/products/v2/chapel-4.jpg"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\城堡教堂\\C08AC3941D87F1C0F76B01D8DF9F52F4.png",
+      "publicPath": "/products/v2/chapel-5.png"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\城堡教堂\\d8de65b2ce5d29e78d113bac49ec7791.jpg",
+      "publicPath": "/products/v2/chapel-6.jpg"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\城堡教堂\\森贝尔城堡教堂挂件适用于站宝 (2).jpg",
+      "publicPath": "/products/v2/chapel-7.jpg"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\城堡教堂\\森贝尔城堡教堂挂件适用于站宝 (3).jpg",
+      "publicPath": "/products/v2/chapel-8.jpg"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\城堡教堂\\森贝尔城堡教堂挂件适用于站宝 (4).jpg",
+      "publicPath": "/products/v2/chapel-9.jpg"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\城堡教堂\\森贝尔城堡教堂挂件适用于站宝.jpg",
+      "publicPath": "/products/v2/chapel-10.jpg"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\鱼缸\\鱼缸-主图.png",
+      "publicPath": "/products/v2/aquarium-1.png"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\鱼缸\\鱼缸.jpg",
+      "publicPath": "/products/v2/aquarium-2.jpg"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\鱼缸\\鱼缸.png",
+      "publicPath": "/products/v2/aquarium-3.png"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\红色莓果饼干树屋\\红色饼干树屋主图.jpg",
+      "publicPath": "/products/v2/red-treehouse-1.jpg"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\红色莓果饼干树屋\\红色饼干树屋.jpg",
+      "publicPath": "/products/v2/red-treehouse-2.jpg"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\红色莓果饼干树屋\\红色饼干树屋主图 (2).jpg",
+      "publicPath": "/products/v2/red-treehouse-3.jpg"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\海螺\\鹈足螺海螺婴儿款小号\\森贝儿家族鹈足螺海螺外出挂件婴儿款小号-主图 (2).png",
+      "publicPath": "/products/v2/shell-general-1.png"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\海螺\\鹈足螺海螺婴儿款小号\\森贝儿家族鹈足螺海螺外出挂件婴儿款小号 (2).png",
+      "publicPath": "/products/v2/shell-general-2.png"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\海螺\\鹈足螺海螺婴儿款小号\\森贝儿家族鹈足螺海螺外出挂件婴儿款小号 (3).png",
+      "publicPath": "/products/v2/shell-general-3.png"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\海螺\\鹈足螺海螺婴儿款小号\\森贝儿家族鹈足螺海螺外出挂件婴儿款小号 (4).png",
+      "publicPath": "/products/v2/shell-general-4.png"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\海螺\\鹈足螺海螺婴儿款小号\\森贝儿家族鹈足螺海螺外出挂件婴儿款小号-.png",
+      "publicPath": "/products/v2/shell-general-5.png"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\海螺\\鹈足螺海螺婴儿款小号\\森贝儿家族鹈足螺海螺外出挂件婴儿款小号-主图 (3).png",
+      "publicPath": "/products/v2/shell-general-6.png"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\海螺\\鹈足螺海螺婴儿款小号\\森贝儿家族鹈足螺海螺外出挂件婴儿款小号-主图 (4).png",
+      "publicPath": "/products/v2/shell-general-7.png"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\海螺\\鹈足螺海螺婴儿款小号\\森贝儿家族鹈足螺海螺外出挂件婴儿款小号.png",
+      "publicPath": "/products/v2/shell-general-8.png"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\微信图片_20260604061133_27_130.jpg",
+      "publicPath": "/products/v2/dh-overview-1.jpg"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\小象滑梯\\小象滑梯主图 (2).png",
+      "publicPath": "/products/v2/els-overview-1.png"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\海螺\\鹈足螺海螺站宝款大号\\IMG_5774(20261208-083903).JPG",
+      "publicPath": "/products/v2/shell-baby-main.jpg"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\海螺\\鹈足螺海螺站宝款大号\\IMG_5866(20261209-142959).JPG",
+      "publicPath": "/products/v2/shell-baby-detail.jpg"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\巧克力饼干树屋\\IMG_3446.JPG",
+      "publicPath": "/products/v2/chocolate-treehouse-main.jpg"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\巧克力饼干树屋\\IMG_3440.JPG",
+      "publicPath": "/products/v2/chocolate-treehouse-2.jpg"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\巧克力饼干树屋\\IMG_3441.JPG",
+      "publicPath": "/products/v2/chocolate-treehouse-3.jpg"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\巧克力饼干树屋\\IMG_3447.JPG",
+      "publicPath": "/products/v2/chocolate-treehouse-4.jpg"
+    },
+    {
+      "source": "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\波点小屋马卡龙系列小屋\\波点马卡龙蓝色小屋.png",
+      "publicPath": "/products/v2/pmh-blue-main.png"
+    },
+    {
+      "source": "C:/Users/大哥/Desktop/krytreee网页图片素材/海螺/鹈足螺海螺婴儿款小号/森贝儿家族鹈足螺海螺外出挂件婴儿款小号 (2).png",
+      "publicPath": "/products/v2/shell-triplet-main.png"
+    }
+  ],
+  "unassigned": [
+    "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\深蓝手绘花体“Krytreee”标志 (1).png",
+    "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\城堡教堂\\森贝尔城堡教堂挂件适用于站宝 (5).jpg",
+    "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\小象滑梯\\5540F049AEE7F2D0A2D6D319928A9A4A.png",
+    "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\小象滑梯\\EEE7D36C528A0E80B6C9107EC050C8F0.png",
+    "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\小象滑梯\\F17159DD4017AE63443313BB2294A8A5.png",
+    "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\小象滑梯\\F4D501A2E93B8E2C395F7B5E6B659337.png",
+    "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\小象滑梯\\小象滑梯主图.png",
+    "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\波点小屋马卡龙系列小屋\\波点马卡龙粉色小屋.png",
+    "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\波点小屋马卡龙系列小屋\\波点马卡龙薄荷绿小屋.png",
+    "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\红色莓果饼干树屋\\QQ视频20261209112654.mp4",
+    "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\鱼缸\\7D03D600-F972-44A6-A1F3-1F4F2787E987.mp4",
+    "C:\\Users\\大哥\\Desktop\\krytreee网页图片素材\\海螺\\鹈足螺海螺站宝款大号\\IMG_5881(20261202-131126).JPG"
+  ],
+  "runtimePaymentsOpen": false
+}
