@@ -87,6 +87,7 @@ export const products: Product[] = ([
     "isNew": true,
     "isLimited": false,
     "madeToOrder": true,
+    "packagedWeightGrams": 100,
     "figureIncluded": false,
     "keyringIncluded": false,
     "compatibility": "baby-size",
@@ -133,6 +134,7 @@ export const products: Product[] = ([
     "isNew": false,
     "isLimited": false,
     "madeToOrder": true,
+    "packagedWeightGrams": 100,
     "figureIncluded": false,
     "keyringIncluded": true,
     "includedAccessories": [
@@ -197,6 +199,7 @@ export const products: Product[] = ([
     "isNew": false,
     "isLimited": false,
     "madeToOrder": true,
+    "packagedWeightGrams": 100,
     "figureIncluded": false,
     "keyringIncluded": true,
     "includedAccessories": [
@@ -235,6 +238,7 @@ export const products: Product[] = ([
     "isNew": false,
     "isLimited": false,
     "madeToOrder": true,
+    "packagedWeightGrams": 100,
     "figureIncluded": false,
     "productionTime": "7 Business Days",
     "active": true,
@@ -315,6 +319,7 @@ export const products: Product[] = ([
     "isNew": false,
     "isLimited": false,
     "madeToOrder": true,
+    "packagedWeightGrams": 100,
     "figureIncluded": false,
     "productionTime": "7 Business Days",
     "active": true,
@@ -400,6 +405,7 @@ export const products: Product[] = ([
     "isNew": false,
     "isLimited": false,
     "madeToOrder": true,
+    "packagedWeightGrams": 100,
     "figureIncluded": false,
     "productionTime": "7 Business Days",
     "active": true,
@@ -483,6 +489,7 @@ export const products: Product[] = ([
     "isNew": false,
     "isLimited": false,
     "madeToOrder": true,
+    "packagedWeightGrams": 100,
     "figureIncluded": false,
     "productionTime": "7 Business Days",
     "active": true,
@@ -553,6 +560,7 @@ export const products: Product[] = ([
     "isNew": false,
     "isLimited": false,
     "madeToOrder": true,
+    "packagedWeightGrams": 100,
     "figureIncluded": false,
     "productionTime": "7 Business Days",
     "active": true,
@@ -605,6 +613,7 @@ export const products: Product[] = ([
     "isNew": false,
     "isLimited": false,
     "madeToOrder": true,
+    "packagedWeightGrams": 100,
     "figureIncluded": false,
     "productionTime": "7 Business Days",
     "active": true,
@@ -652,7 +661,7 @@ export const products: Product[] = ([
     "size": "Approximate size: 4–8 cm, depending on the design and variant.",
     "isBestPick": false
   }
-] as Product[]).map((product: Product): Product => ({ ...product, packagedWeightGrams: product.packagedWeightGrams ?? 100 }));
+] as Product[]);
 
 function isPublicProduct(product: Product) {
   return product.active && product.status !== "hidden";

@@ -73,8 +73,8 @@ export function createSnapshot(input: { productId: string; variantId: string; qu
   if (!product || !isVariantPurchasable(product, variant)) throw new PaymentError("VARIANT_UNAVAILABLE");
   const country = (input.shippingCountryCode ?? (environment === "sandbox" ? allowedCountries[0] : "")).trim().toUpperCase();
   if (!/^[A-Z]{2}$/.test(country) || !allowedCountries.includes(country)) throw new PaymentError("DESTINATION_UNSUPPORTED");
-  const packagedWeight = product.packagedWeightGrams ?? 100;
-  if (!Number.isInteger(packagedWeight) || packagedWeight < 1 || packagedWeight > 100) throw new PaymentError("WEIGHT_CONFIGURATION_INVALID", 503);
+  const packagedWeight = product.packagedWeightGrams;
+  if (typeof packagedWeight !== "number" || !Number.isInteger(packagedWeight) || packagedWeight < 1 || packagedWeight > 100) throw new PaymentError("WEIGHT_CONFIGURATION_INVALID", 503);
   const totals = amounts(cents(variant.price), input.quantity);
   return {
     internal_order_id: randomUUID(), paypal_order_id: null, capture_id: null, payment_status: "CREATING",
