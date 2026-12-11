@@ -1,3 +1,5 @@
+import { PRODUCTION_NOTICE, PRODUCTION_NOTICE_TITLE } from "@/data/production";
+
 export type PolicySlug = "shipping" | "returns" | "privacy" | "terms" | "copyright";
 
 export type PolicySection = { heading: string; content?: string };
@@ -7,14 +9,13 @@ export type PolicyContent = {
   status: "draft" | "published";
   sections: PolicySection[];
 };
-
 export const policies: Record<PolicySlug, PolicyContent> = {
   shipping: {
     slug: "shipping", title: "Shipping", status: "draft",
     sections: [
-      { heading: "Made to order", content: "Each item is made to order. Production time is 15–30 calendar days. Production and shipping are separate stages." },
+      { heading: "Made to order", content: `${PRODUCTION_NOTICE_TITLE}. ${PRODUCTION_NOTICE} Production and shipping are separate stages.` },
       { heading: "Shipping charges", content: "The configured shipping charge is USD 12.99 for the first item and USD 4.99 for each additional item, where the destination is enabled. We will confirm destination serviceability and the final shipping charge before payment." },
-      { heading: "Destinations and transit", content: "We do not promise delivery to every country or region. Availability and final shipping must be confirmed before an order is agreed. International transit time varies and is not included in the 15–30 calendar day production period; no transit time is guaranteed." },
+      { heading: "Destinations and transit", content: `We do not promise delivery to every country or region. Availability and final shipping must be confirmed before an order is agreed. International transit time varies and is additional to the production period; no fixed delivery date is guaranteed.` },
       { heading: "Delivery questions", content: "Contact krytreee@outlook.com with your destination country or region for a manual shipping confirmation." },
     ],
   },
@@ -37,7 +38,7 @@ export const policies: Record<PolicySlug, PolicyContent> = {
   terms: {
     slug: "terms", title: "Terms of Service", status: "draft",
     sections: [
-      { heading: "Products", content: "Items are made to order, with a production time of 15–30 calendar days. Approximate external size is 4–8 cm, depending on the design and variant. Figure compatibility measurements describe the figure that fits the item." },
+      { heading: "Products", content: `${PRODUCTION_NOTICE_TITLE}. ${PRODUCTION_NOTICE} Approximate external size is 4–8 cm, depending on the design and variant. Figure compatibility measurements describe the figure that fits the item.` },
       { heading: "What is included", content: "Figures shown in photos are not included. A complimentary keyring loop is included only where the product page says so. Please review the selected figure type, color or size." },
       { heading: "Inquiry and order confirmation", content: "This website is currently for product display and manual inquiries; it does not take automatic payment. Price is shown in USD. Product availability, destination serviceability and final shipping must be confirmed directly before an order is agreed." },
       { heading: "Terms requiring confirmation", content: "The legal seller identity, cancellation terms, taxes/duties handling and remaining transaction terms require merchant review before these Terms become active." },

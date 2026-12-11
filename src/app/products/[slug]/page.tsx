@@ -8,6 +8,7 @@ import { SizeGuide } from "@/components/size-guide";
 import { SiteFooter } from "@/components/site-footer";
 import { getActiveProducts, getProductBySlug } from "@/data/products";
 import { siteDescription, siteName } from "@/data/site";
+import { PRODUCTION_NOTICE, PRODUCTION_NOTICE_TITLE } from "@/data/production";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
@@ -46,8 +47,8 @@ export default async function ProductDetailPage({ params }: PageProps) {
         {hasDetails ? <div id="details" className="product-content-block">
           <h2>DETAILS</h2>
           {product.description ? <p>{product.description}</p> : null}
-          <p><strong>Made to Order</strong></p>
-          <p>Production Time: 15–30 Calendar Days</p>
+          <p><strong>{PRODUCTION_NOTICE_TITLE}</strong></p>
+          <p>{PRODUCTION_NOTICE}</p>
           <h3>Size &amp; Compatibility</h3>
           <p>{product.size}</p>
           <SizeGuide tripletAvailable={product.compatibility === "baby-and-triplet-baby-size"} />
@@ -58,7 +59,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
           <p>Please note: Figures shown in the photos are for display purposes only and are not included.</p>
           {detailImages.map((src) => <Image key={src} src={src} alt={`${product.name} detail`} width={1200} height={1200} className="product-detail-image" />)}
         </div> : null}
-        <div id="shipping" className="product-content-block"><h2>SHIPPING</h2><p>Configured shipping: USD 12.99 for the first item and USD 4.99 for each additional item where the destination is enabled. Final shipping and service availability must be confirmed before payment. International transit time varies; no delivery time is guaranteed.</p><p>Made to Order production takes 15–30 calendar days. Transit time is additional.</p></div>
+        <div id="shipping" className="product-content-block"><h2>SHIPPING</h2><p>Configured shipping: USD 12.99 for the first item and USD 4.99 for each additional item where the destination is enabled. Final shipping and service availability must be confirmed before payment. International transit time varies; no delivery time is guaranteed.</p><p><strong>{PRODUCTION_NOTICE_TITLE}</strong> {PRODUCTION_NOTICE}</p></div>
         {product.careInstructions ? <div id="care-guide" className="product-content-block"><h2>CARE GUIDE</h2><p>{product.careInstructions}</p></div> : null}
       </section> : <nav className="product-content-nav" aria-label="Product information"><Link href="/faq">Q&amp;A</Link></nav>}
 

@@ -5,6 +5,7 @@ import type { Product } from "@/data/products";
 import { ProductGallery } from "@/components/product-gallery";
 import { ProductVariantSelector } from "@/components/product-variant-selector";
 import { ProductInquiry } from "@/components/product-inquiry";
+import { PRODUCTION_NOTICE, PRODUCTION_NOTICE_TITLE } from "@/data/production";
 
 export function ProductPurchase({ product }: { product: Product }) {
   // Keep the server-rendered choice and the browser's required radio behavior in sync.
@@ -27,7 +28,7 @@ export function ProductPurchase({ product }: { product: Product }) {
       <ProductVariantSelector product={product} selectedId={selectedId} onSelect={(item) => setSelectedId(item.id)} />
       {variant ? <p className="variant-sku" aria-live="polite">{product.variantOption ? `${product.variantOption}: ${variant.label} · ` : ""}SKU: {variant.sku}</p> : null}
       {product.id === "demogorgon-hood" && variant ? <p>Fits the corresponding {variant.label.toLowerCase()} standing baby figure (Baby Size, approximately 4–5 cm).</p> : null}
-      <p className="product-production-time">Made to Order · Production Time: {product.productionTime}</p>
+      <p className="product-production-time"><strong>{PRODUCTION_NOTICE_TITLE}</strong> {PRODUCTION_NOTICE}</p>
       <p className="figure-display-notice">Please note: Figures shown in the photos are for display purposes only and are not included.</p>
       {product.keyringIncluded ? <p>A complimentary keyring loop is included with each charm.</p> : null}
       <ProductInquiry product={product} variant={variant} />

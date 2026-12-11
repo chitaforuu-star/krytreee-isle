@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { isVariantPurchasable, type Product, type ProductVariant } from "@/data/products";
 import { amounts, cents } from "@/lib/payment-money";
+import { PRODUCTION_NOTICE, PRODUCTION_NOTICE_TITLE } from "@/data/production";
 type OrderFormProps = { product: Product; paypalEnvironment: "sandbox" | "live"; selectedVariant?: ProductVariant; selectionRequired?: boolean };
 export function OrderForm({ product, selectedVariant, selectionRequired = false }: OrderFormProps) {
   const [quantity, setQuantity] = useState(1);
@@ -54,6 +55,7 @@ export function OrderForm({ product, selectedVariant, selectionRequired = false 
       <button type="button" aria-label="Increase quantity" onClick={() => setQuantity((v) => Math.min(4, v + 1))} disabled={quantity >= 4 || isLoading || uncertain}>+</button>
     </div></div>
     <p className="shipping-destination-note">Shipping shown is a base estimate. We must confirm that your destination is serviceable and verify the final shipping charge before payment. If checkout is unavailable, contact us for a confirmed quote.</p>
+    <p className="production-notice"><strong>{PRODUCTION_NOTICE_TITLE}</strong> {PRODUCTION_NOTICE}</p>
     <dl className="purchase-totals" aria-live="polite">
       <div><dt>Item price</dt><dd>{price === null ? "To be confirmed" : `USD ${price.toFixed(2)}`}</dd></div>
       {totals ? <><div><dt>Items ({quantity})</dt><dd>USD {totals.itemSubtotal}</dd></div><div><dt>Shipping</dt><dd>USD {totals.shippingAmount}</dd></div><div className="purchase-total"><dt>Total</dt><dd>USD {totals.totalAmount}</dd></div></> : <div><dt>Shipping</dt><dd>$12.99 + $4.99 per additional item</dd></div>}
