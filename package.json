@@ -8,11 +8,13 @@
     "start": "next start",
     "lint": "eslint",
     "test:payments": "node --test tests/payment.test.cjs",
+    "test:admin-auth": "node --test tests/admin-auth.test.cjs tests/admin-auth-db.test.cjs",
     "test:browser": "playwright test",
     "test:native": "node --test tests/native-integration.test.cjs",
     "payments:recover": "node scripts/recover-payment.cjs"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.110.7",
     "next": "^16.5.1",
     "react": "19.2.4",

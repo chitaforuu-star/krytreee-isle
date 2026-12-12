@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useAdminLocale } from "@/components/admin/admin-shell";
+import { useAdminLocale } from "@/components/admin/admin-locale";
 
 const copy = {
   en: {

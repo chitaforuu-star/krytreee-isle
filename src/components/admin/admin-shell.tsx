@@ -2,22 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
-
-type Locale = "en" | "zh";
-const AdminLocaleContext = createContext<Locale>("en");
-export const useAdminLocale = () => useContext(AdminLocaleContext);
-const localeEvent = "krytreee-admin-locale-change";
-function subscribeLocale(callback: () => void) {
-  window.addEventListener(localeEvent, callback);
-  window.addEventListener("storage", callback);
-  return () => { window.removeEventListener(localeEvent, callback); window.removeEventListener("storage", callback); };
-}
-function getLocale(): Locale {
-  const saved = window.localStorage.getItem("krytreee-admin-locale");
-  return saved === "zh" || saved === "en" ? saved : "en";
-}
-const getServerLocale = (): Locale => "en";
+import { useState, type ReactNode } from "react";
+import { AdminLanguageSwitch, useAdminLocale } from "@/components/admin/admin-locale";
+import { logoutAdminAction } from "@/app/(admin)/admin/actions";
 const nav = [
   ["/admin", "Overview", "概览"],
   ["/admin/orders", "Orders", "订单"],
@@ -33,22 +20,13 @@ const nav = [
 
 export function AdminShell({ children }: { children: ReactNode }) {
   const path = usePathname();
-  const locale = useSyncExternalStore(subscribeLocale, getLocale, getServerLocale);
+  const locale = useAdminLocale();
   const [menuOpen, setMenuOpen] = useState(false);
-
-  function chooseLocale(next: Locale) {
-    window.localStorage.setItem("krytreee-admin-locale", next);
-    window.dispatchEvent(new Event(localeEvent));
-  }
 
   const t = (en: string, zh: string) => locale === "zh" ? zh : en;
   const current = [...nav].reverse().find(([href]) => href === "/admin" ? path === href : path.startsWith(href));
 
-  useEffect(() => {
-    document.documentElement.lang = locale === "zh" ? "zh-CN" : "en";
-  }, [locale]);
-
-  return <AdminLocaleContext.Provider value={locale}><div className="admin-shell" data-locale={locale}>
+  return <div className="admin-shell" data-locale={locale}>
     <aside className={`admin-sidebar${menuOpen ? " is-open" : ""}`} aria-label={t("Admin navigation", "后台导航")}>
       <Link className="admin-brand" href="/admin" onClick={() => setMenuOpen(false)}>
         <span className="admin-brand-mark">K</span>
@@ -70,14 +48,13 @@ export function AdminShell({ children }: { children: ReactNode }) {
         <div className="admin-breadcrumb"><span>Krytreee Admin</span><span className="admin-crumb-sep">/</span><strong>{current ? t(current[1], current[2]) : t("Workspace", "工作区")}</strong></div>
         <div className="admin-topbar-actions">
           <span className="admin-preview-pill"><i />{t("Preview", "预览")}</span>
-          <div className="admin-language" role="group" aria-label={t("Language", "语言")}>
-            <button aria-pressed={locale === "en"} onClick={() => chooseLocale("en")}>EN</button><span>/</span><button aria-pressed={locale === "zh"} onClick={() => chooseLocale("zh")}>中</button>
-          </div>
+          <AdminLanguageSwitch />
           <span className="admin-avatar" aria-label={t("Development user", "开发预览用户")}>K</span>
+          <form action={logoutAdminAction}><button className="admin-signout" type="submit">{t("Sign out", "退出登录")}</button></form>
         </div>
       </header>
       <main className="admin-content">{children}</main>
       <footer className="admin-footer"><span>KRYTREEE ADMIN</span><span>{t("Phase 1A · Development only", "Phase 1A · 仅限开发环境")}</span></footer>
     </div>
-  </div></AdminLocaleContext.Provider>;
+  </div>;
 }
