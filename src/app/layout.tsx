@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Manrope, Fraunces } from "next/font/google";
-import { SiteHeader } from "@/components/site-header";
 import { siteDescription, siteName } from "@/data/site";
 import "./globals.css";
 
@@ -33,7 +32,6 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${bodyFont.variable} ${displayFont.variable}`}>
       <body>
-        <SiteHeader />
         {children}
       </body>
     </html>
