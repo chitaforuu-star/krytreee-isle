@@ -14,7 +14,7 @@ export const policies: Record<PolicySlug, PolicyContent> = {
     slug: "shipping", title: "Shipping", status: "draft",
     sections: [
       { heading: "Made to order", content: `${PRODUCTION_NOTICE_TITLE}. ${PRODUCTION_NOTICE} Production and shipping are separate stages.` },
-      { heading: "Shipping charges", content: "The configured shipping charge is USD 12.99 for the first item and USD 4.99 for each additional item, where the destination is enabled. We will confirm destination serviceability and the final shipping charge before payment." },
+      { heading: "Shipping charges", content: "Zone A (US, CA, GB, DE, FR, NL, BE, IT, ES, AT and PL) is USD 8.99 for the first item and USD 2.99 for each additional item. Zone B (JP and KR) has Free Shipping. Unsupported destinations cannot check out." },
       { heading: "Destinations and transit", content: `We do not promise delivery to every country or region. Availability and final shipping must be confirmed before an order is agreed. International transit time varies and is additional to the production period; no fixed delivery date is guaranteed.` },
       { heading: "Delivery questions", content: "Contact krytreee@outlook.com with your destination country or region for a manual shipping confirmation." },
     ],

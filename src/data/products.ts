@@ -661,7 +661,7 @@ export const products: Product[] = ([
     "size": "Approximate size: 4–8 cm, depending on the design and variant.",
     "isBestPick": false
   }
-] as Product[]);
+] as Product[]).map((product) => ({ ...product, shipping: product.shipping === null ? null : 8.99, variants: product.variants?.map((variant) => ({ ...variant, shipping: variant.shipping === null ? null : 8.99 })) }));
 
 function isPublicProduct(product: Product) {
   return product.active && product.status !== "hidden";

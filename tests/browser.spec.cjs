@@ -25,7 +25,7 @@ test('shell sizes use confirmed independent photos and prices',async({page})=>{
 });
 
 test('success page keeps variant snapshot and review state never suggests repaying',async({page})=>{
- await page.route('**/api/paypal/capture-order',r=>r.fulfill({json:{environment:'sandbox',paymentStatus:'REVIEW_REQUIRED',fulfillmentStatus:'REVIEW_REQUIRED',internalOrderId:'SYNTHETIC-ORDER',productName:'Demogorgon Hood',variantLabel:'Cat',sku:'KRY-DH-CAT',quantity:1,unitPrice:'24.90',itemSubtotal:'24.90',shippingAmount:'12.99',totalAmount:'37.89',currency:'USD',reviewRequired:true,doNotRepay:true}}));
+ await page.route('**/api/paypal/capture-order',r=>r.fulfill({json:{environment:'sandbox',paymentStatus:'REVIEW_REQUIRED',fulfillmentStatus:'REVIEW_REQUIRED',internalOrderId:'SYNTHETIC-ORDER',productName:'Demogorgon Hood',variantLabel:'Cat',sku:'KRY-DH-CAT',quantity:1,unitPrice:'24.90',itemSubtotal:'24.90',shippingAmount:'8.99',totalAmount:'33.89',currency:'USD',reviewRequired:true,doNotRepay:true}}));
  await page.goto('/order/paypal/success?token=TEST-ORDER');await expect(page.getByText('Please do not pay again.',{exact:false})).toBeVisible();await expect(page.getByRole('heading',{name:'Payment received'})).toHaveCount(0);await expect(page.locator('.purchase-totals')).toContainText('KRY-DH-CAT');await expect(page.getByRole('button',{name:'Check payment status'})).toBeVisible();
 });
 test('policies and category navigation remain accessible; originals are never overwritten',async({page})=>{

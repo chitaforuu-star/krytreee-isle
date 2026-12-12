@@ -59,7 +59,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
           <p>Please note: Figures shown in the photos are for display purposes only and are not included.</p>
           {detailImages.map((src) => <Image key={src} src={src} alt={`${product.name} detail`} width={1200} height={1200} className="product-detail-image" />)}
         </div> : null}
-        <div id="shipping" className="product-content-block"><h2>SHIPPING</h2><p>Configured shipping: USD 12.99 for the first item and USD 4.99 for each additional item where the destination is enabled. Final shipping and service availability must be confirmed before payment. International transit time varies; no delivery time is guaranteed.</p><p><strong>{PRODUCTION_NOTICE_TITLE}</strong> {PRODUCTION_NOTICE}</p></div>
+        <div id="shipping" className="product-content-block"><h2>SHIPPING</h2><p>Zone A (US, CA, GB, DE, FR, NL, BE, IT, ES, AT and PL): USD 8.99 for the first item and USD 2.99 for each additional item. Zone B (JP and KR): Free Shipping. Unsupported destinations cannot check out.</p><p><strong>{PRODUCTION_NOTICE_TITLE}</strong> {PRODUCTION_NOTICE}</p></div>
         {product.careInstructions ? <div id="care-guide" className="product-content-block"><h2>CARE GUIDE</h2><p>{product.careInstructions}</p></div> : null}
       </section> : <nav className="product-content-nav" aria-label="Product information"><Link href="/faq">Q&amp;A</Link></nav>}
 

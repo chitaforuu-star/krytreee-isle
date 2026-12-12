@@ -5,7 +5,7 @@ export const faqItems = [
   },
   {
     question: "Where can I see the shipping charge?",
-    answer: "The configured rate is USD 12.99 for the first item and USD 4.99 for each additional item where the destination is enabled. Final serviceability and shipping are confirmed before payment.",
+    answer: "Zone A shipping is USD 8.99 for the first item and USD 2.99 for each additional item. Japan and South Korea have Free Shipping. Unsupported destinations cannot check out.",
   },
   {
     question: "How can I pay?",

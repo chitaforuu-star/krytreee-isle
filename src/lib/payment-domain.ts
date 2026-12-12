@@ -1,4 +1,5 @@
-import { cents, money, amounts, FIRST_ITEM_SHIPPING_CENTS, ADDITIONAL_ITEM_SHIPPING_CENTS } from "./payment-money";
+import { cents, money, amounts } from "./payment-money";
+import { shippingZoneForCountry } from "./shipping-zones";
 import { createHash, randomUUID } from "node:crypto";
 import { getProductById, isVariantPurchasable } from "../data/products";
 
@@ -75,7 +76,9 @@ export function createSnapshot(input: { productId: string; variantId: string; qu
   if (!/^[A-Z]{2}$/.test(country) || !allowedCountries.includes(country)) throw new PaymentError("DESTINATION_UNSUPPORTED");
   const packagedWeight = product.packagedWeightGrams;
   if (typeof packagedWeight !== "number" || !Number.isInteger(packagedWeight) || packagedWeight < 1 || packagedWeight > 100) throw new PaymentError("WEIGHT_CONFIGURATION_INVALID", 503);
-  const totals = amounts(cents(variant.price), input.quantity);
+  const zone = shippingZoneForCountry(country);
+  if (!zone) throw new PaymentError("DESTINATION_UNSUPPORTED");
+  const totals = amounts(cents(variant.price), input.quantity, country);
   return {
     internal_order_id: randomUUID(), paypal_order_id: null, capture_id: null, payment_status: "CREATING",
     product_name: product.name, quantity: input.quantity, item_subtotal: totals.itemSubtotal,
@@ -84,8 +87,8 @@ export function createSnapshot(input: { productId: string; variantId: string; qu
     created_at: now, updated_at: now, snapshot_version: 2, catalog_version: "krytreee-v2-20261209",
     product_id: product.id, variant_id: variant.id, sku: variant.sku,
     variant_option: product.variantOption ?? "Default", variant_label: variant.label, unit_price: money(cents(variant.price)),
-    shipping_first_item: money(FIRST_ITEM_SHIPPING_CENTS), shipping_additional_item: money(ADDITIONAL_ITEM_SHIPPING_CENTS), paypal_environment: environment,
-    shipping_country_code: country, shipping_zone_id: "standard-per-item", shipping_pricing_kind: "fixed-up-to-weight",
+    shipping_first_item: money(zone.firstItemCents), shipping_additional_item: money(zone.additionalItemCents), paypal_environment: environment,
+    shipping_country_code: country, shipping_zone_id: zone.id, shipping_pricing_kind: "fixed-up-to-weight",
     billable_weight_grams: packagedWeight * input.quantity, shipping_weight_limit_grams: packagedWeight * input.quantity,
     checkout_request_id: input.checkoutRequestId, checkout_owner_hash: ownerHash,
     request_fingerprint: fingerprint(input, environment), create_request_id: randomUUID(), capture_request_id: randomUUID(),
