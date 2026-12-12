@@ -500,7 +500,7 @@ export const products: Product[] = ([
     "name": "Pearlescent Pelican's Foot Shell Charm",
     "category": "Miniature Accessories",
     "categorySlug": "miniature-accessories",
-    "price": 24.90,
+    "price": 28.90,
     "images": [
       "/products/v2/shell-general-1.png",
       "/products/v2/shell-general-2.png",
@@ -541,7 +541,7 @@ export const products: Product[] = ([
         "productId": "pearlescent-pelicans-foot-shell-charm",
         "sku": "KRY-PFS-TRIPLET",
         "label": "Triplet Baby Size",
-        "price": 24.90,
+        "price": 28.90,
         "shipping": 12.99,
         "status": "available",
         "checkoutEnabled": false,
