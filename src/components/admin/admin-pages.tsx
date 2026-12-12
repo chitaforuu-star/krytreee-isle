@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useAdminLocale } from "@/components/admin/admin-locale";
+import type { AdminDashboardData } from "@/lib/admin-order-metrics";
+import type { AdminReadResult } from "@/lib/admin-read-core";
 
 const copy = {
   en: {
@@ -20,18 +22,45 @@ const copy = {
   },
 };
 
-export function AdminOverview() {
+const overviewCopy = {
+  en: { overview: "Overview", subtitle: "Verified payment and fulfillment overview.", data: "Live data · read-only", unavailable: "Dashboard data is temporarily unavailable.", noV2: "No verified V2 orders yet.", metricScope: "Verified V2 only", sales: "Verified captured sales", orders: "Verified paid orders", ready: "Ready to fulfill", review: "Needs review", shipped: "Shipped", scope: "Only V2 orders with verified captures are included. Legacy orders are excluded from these metrics.", trend: "Recent sales", recent: "Recent orders", viewAll: "View all", order: "Order", item: "Item", date: "Date", payment: "Payment", fulfillment: "Fulfillment", total: "Total", tasks: "Review queue", noTasks: "No V2 orders currently require review.", reviewCount: "Orders requiring review", empty: "No orders found.", notModeled: "Production workflow states are not stored yet." },
+  zh: { overview: "运营概览", subtitle: "已验证支付与履约概览。", data: "实时数据 · 只读", unavailable: "Dashboard 数据暂时不可用。", noV2: "暂无已验证的 V2 订单。", metricScope: "仅统计已验证 V2", sales: "已验证捕获销售额", orders: "已验证已支付订单", ready: "待履约", review: "待复核", shipped: "已发货", scope: "仅统计捕获已验证的 V2 订单；历史订单不计入这些指标。", trend: "近期销售", recent: "近期订单", viewAll: "查看全部", order: "订单", item: "商品", date: "日期", payment: "支付", fulfillment: "履约", total: "金额", tasks: "复核队列", noTasks: "当前没有需要复核的 V2 订单。", reviewCount: "待复核订单", empty: "暂无订单。", notModeled: "当前数据库尚未记录制作流程状态。" },
+};
+
+function formatAdminMoney(minor: string, currency: string, locale: string) {
+  const value = Number(minor) / 100;
+  try { return new Intl.NumberFormat(locale, { style: "currency", currency }).format(value); }
+  catch { return `${currency} ${value.toFixed(2)}`; }
+}
+
+export function AdminOverview({ result }: { result: AdminReadResult<AdminDashboardData> }) {
   const locale = useAdminLocale();
-  const t = copy[locale];
-  const metrics = [t.sales, t.orders, t.pending, t.inProduction, t.shipping];
+  const zh = locale === "zh";
+  const t = overviewCopy[locale];
+  const data = result.ok ? result.data : null;
+  const salesText = data?.salesByCurrency.length ? data.salesByCurrency.map(({ currency, minorUnits }) => formatAdminMoney(minorUnits, currency, zh ? "zh-CN" : "en-US")).join(" · ") : "—";
+  const metrics = [
+    [t.sales, salesText], [t.orders, String(data?.verifiedOrderCount ?? "—")], [t.ready, String(data?.readyToFulfill ?? "—")],
+    [t.review, String(data?.needsReview ?? "—")], [t.shipped, String(data?.shipped ?? "—")],
+  ];
+  const days = new Map<string, Array<{ currency: string; minorUnits: string }>>();
+  for (const point of data?.salesByDay ?? []) days.set(point.day, [...(days.get(point.day) ?? []), point]);
+  const recentDays = [...days.entries()].slice(-7).reverse();
+  const dateText = (value: string) => new Intl.DateTimeFormat(zh ? "zh-CN" : "en-US", { dateStyle: "medium" }).format(new Date(value));
+  const moneyText = (amount: string, currency: string) => {
+    try { return new Intl.NumberFormat(zh ? "zh-CN" : "en-US", { style: "currency", currency }).format(Number(amount)); }
+    catch { return `${currency} ${amount}`; }
+  };
   return <>
-    <div className="admin-page-heading"><div><div className="admin-eyebrow">KRYTREEE ISLE <span>·</span> {locale === "zh" ? "工作区" : "WORKSPACE"}</div><h1>{t.overview}</h1><p>{t.subtitle}</p></div><span className="admin-data-state"><i />{t.disconnected}</span></div>
-    <section className="admin-metric-grid" aria-label={t.overview}>{metrics.map((label) => <article className="admin-metric" key={label}><div className="admin-metric-top"><span>{label}</span><span className="admin-metric-dot">—</span></div><div className="admin-metric-value">—</div><div className="admin-metric-foot">{t.noData}</div></article>)}</section>
+    <div className="admin-page-heading"><div><div className="admin-eyebrow">KRYTREEE ISLE <span>·</span> {locale === "zh" ? "工作区" : "WORKSPACE"}</div><h1>{t.overview}</h1><p>{t.subtitle}</p></div><span className="admin-data-state"><i />{result.ok ? t.data : (zh ? "数据不可用" : "Data unavailable")}</span></div>
+    {!result.ok ? <div className="admin-data-message" role="status">{t.unavailable}</div> : <>
+    <section className="admin-metric-grid" aria-label={t.overview}>{metrics.map(([label, value], index) => <article className="admin-metric" key={label}><div className="admin-metric-top"><span>{label}</span><span className="admin-metric-dot">V2</span></div><div className={`admin-metric-value${index === 0 ? " admin-metric-money" : ""}`}>{value}</div><div className="admin-metric-foot">{index === 0 ? t.scope : t.metricScope}</div></article>)}</section>
     <div className="admin-dashboard-grid">
-      <section className="admin-panel admin-trend-panel"><div className="admin-panel-heading"><div><h2>{t.trend}</h2><p>{t.period}</p></div><span className="admin-neutral-tag">{t.notConnected}</span></div><div className="admin-chart-empty"><div className="admin-chart-lines"><span /><span /><span /><span /></div><div className="admin-empty-copy"><span className="admin-empty-dash">—</span><strong>{t.noTrend}</strong></div></div></section>
-      <section className="admin-panel admin-tasks-panel"><div className="admin-panel-heading"><h2>{t.tasks}</h2><span className="admin-neutral-tag">{t.notConnected}</span></div><div className="admin-task-empty"><span className="admin-empty-square">✓</span><strong>{t.noTasks}</strong><p>{t.noTasksHint}</p></div></section>
-      <section className="admin-panel admin-orders-panel"><div className="admin-panel-heading"><div><h2>{t.recent}</h2><p>{t.disconnected}</p></div><Link href="/admin/orders" className="admin-text-link">{t.viewAll} <span>↗</span></Link></div><div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>{t.order}</th><th>{t.customer}</th><th>{t.date}</th><th>{t.status}</th><th>{t.total}</th></tr></thead><tbody><tr><td colSpan={5}><div className="admin-table-empty"><span>—</span>{t.noOrders}</div></td></tr></tbody></table></div></section>
+      <section className="admin-panel admin-trend-panel"><div className="admin-panel-heading"><div><h2>{t.trend}</h2><p>{t.scope}</p></div><span className="admin-neutral-tag">V2</span></div><div className="admin-recent-sales">{recentDays.length ? recentDays.map(([day, amounts]) => <div className="admin-recent-sales-row" key={day}><time>{dateText(day)}</time><span>{amounts.map((item) => moneyText(item.minorUnits, item.currency)).join(" · ")}</span></div>) : <div className="admin-table-empty">{t.noV2}</div>}</div></section>
+      <section className="admin-panel admin-tasks-panel"><div className="admin-panel-heading"><h2>{t.tasks}</h2><span className="admin-neutral-tag">{data?.needsReview ?? 0}</span></div>{data?.reviewOrders.length ? <div className="admin-review-list">{data.reviewOrders.map((order) => <Link key={order.internal_order_id} href={`/admin/orders/${encodeURIComponent(order.internal_order_id)}`}><span>{order.internal_order_id}</span><strong>{order.payment_status === "REVIEW_REQUIRED" || order.fulfillment_status === "REVIEW_REQUIRED" ? "REVIEW_REQUIRED" : "PAYMENT_CHECK"}</strong></Link>)}</div> : <div className="admin-task-empty"><span className="admin-empty-square">✓</span><strong>{t.noTasks}</strong><p>{t.notModeled}</p></div>}</section>
+      <section className="admin-panel admin-orders-panel"><div className="admin-panel-heading"><div><h2>{t.recent}</h2><p>{t.data}</p></div><Link href="/admin/orders" className="admin-text-link">{t.viewAll} <span>↗</span></Link></div><div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>{t.order}</th><th>{t.item}</th><th>{t.date}</th><th>{t.payment}</th><th>{t.fulfillment}</th><th>{t.total}</th></tr></thead><tbody>{data?.recentOrders.length ? data.recentOrders.map((order) => <tr key={order.internal_order_id}><td><Link className="admin-order-id" href={`/admin/orders/${encodeURIComponent(order.internal_order_id)}`}>{order.internal_order_id}</Link></td><td>{order.product_name}</td><td>{dateText(order.created_at)}</td><td>{order.payment_status}</td><td>{order.fulfillment_status ?? "—"}</td><td>{moneyText(order.total_amount, order.currency)}</td></tr>) : <tr><td colSpan={6}><div className="admin-table-empty">{t.empty}</div></td></tr>}</tbody></table></div></section>
     </div>
+    </>}
   </>;
 }
 

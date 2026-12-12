@@ -37,6 +37,18 @@ test('unauthenticated admin page redirects to login and session API denies acces
   expect(api.status()).not.toBe(200);
 });
 
+test('order list and detail pages and APIs deny unauthenticated direct access',async({page})=>{
+  await page.goto('/admin/orders');
+  await expect(page).toHaveURL(/\/admin\/login$/);
+  await page.goto('/admin/orders/test-order-id');
+  await expect(page).toHaveURL(/\/admin\/login$/);
+  for(const path of ['/api/admin/orders','/api/admin/orders?page=2','/api/admin/orders/test-order-id']){
+    const response=await page.request.get(path);
+    expect([401,403,503]).toContain(response.status());
+    expect(response.status()).not.toBe(200);
+  }
+});
+
 test('admin entry and section routes retain the intended auth boundary',async({page})=>{
   await page.goto('/admin/orders');
   await expect(page).toHaveURL(/\/admin\/login$/);

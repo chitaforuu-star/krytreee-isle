@@ -30,15 +30,36 @@ settings.
 
 ## First owner setup (manual, only after a separately reviewed migration)
 
-1. In Supabase Auth settings, disable public sign-ups. Create/invite the first
-   administrator from the Supabase Dashboard; this site has no sign-up page.
-2. Identify the new Auth user's UUID in the Dashboard. Do not put their email or
+1. Confirm the Dashboard project reference is the Krytreee project. In Auth →
+   Users, create or invite the administrator. This site has no sign-up page.
+   Do not change project-wide sign-up settings until the consumer site's Auth
+   dependency and the effect of that setting have been reviewed. Admin access
+   is controlled by the server-side role table.
+2. Record the Auth user's UUID from the Dashboard. Do not put their email or
    password in source control, SQL history, application logs, or this chat.
-3. In the SQL Editor, have the project owner insert one `owner` row for that UUID
-   and a matching `admin_role_granted` audit row in the same transaction.
-   `granted_by` and `actor_user_id` may be NULL for the first bootstrap owner.
-4. Confirm that an ordinary Auth user receives 403 from `/api/admin/session`
-   and the owner receives 200. Do this in an approved isolated environment.
+3. After a separate approval, review and apply this admin-only migration in the
+   selected environment. Do not apply it to production without explicit
+   confirmation.
+4. As the database owner, replace the UUID placeholder below and run the
+   bootstrap transaction in the same project. The UUID must identify the user
+   created in step 1. The initial grantor is NULL because there is no prior
+   owner; the grant event is still recorded.
+
+   ```sql
+   begin;
+   insert into public.admin_user_roles (user_id, role, is_active, granted_by)
+   values ('<AUTH_USER_UUID>'::uuid, 'owner', true, null);
+   insert into public.admin_audit_log (actor_user_id, target_user_id, action)
+   values (null, '<AUTH_USER_UUID>'::uuid, 'admin_role_granted');
+   commit;
+   ```
+
+5. Configure local `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and
+   `SUPABASE_SERVICE_ROLE_KEY` using values from the same approved project.
+   Keep the service-role key server-side and out of source control.
+6. Run `npm run dev` and visit `/admin/login`. Verify an ordinary Auth user is
+   denied and the owner can access `/api/admin/session` only in the approved
+   environment.
 
 There is deliberately no client-visible operation that inserts or changes
 `admin_user_roles`. Auth `user_metadata` and `app_metadata` are not used for
@@ -51,6 +72,19 @@ Use a reviewed database-owner transaction: set the target row `is_active=false`
 and append an `admin_role_revoked` audit row with the same target UUID. The app
 checks the role row on every protected request, so a revoked role is denied on
 the next server authorization check. No session role claim is trusted or cached.
+
+```sql
+begin;
+update public.admin_user_roles
+set is_active = false
+where user_id = '<AUTH_USER_UUID>'::uuid;
+insert into public.admin_audit_log (actor_user_id, target_user_id, action)
+values (null, '<AUTH_USER_UUID>'::uuid, 'admin_role_revoked');
+commit;
+```
+
+For a non-bootstrap revocation, set `actor_user_id` to the revoking owner's
+Auth UUID. Confirm exactly one role row was updated before committing.
 
 ## Rollback
 
