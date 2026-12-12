@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import type { Product } from "@/data/products";
+import { isVariantPurchasable, type Product } from "@/data/products";
 import { ProductGallery } from "@/components/product-gallery";
 import { ProductVariantSelector } from "@/components/product-variant-selector";
+import { OrderForm } from "@/components/order-form";
 import { ProductInquiry } from "@/components/product-inquiry";
 import { PRODUCTION_NOTICE, PRODUCTION_NOTICE_TITLE } from "@/data/production";
 
@@ -31,6 +32,7 @@ export function ProductPurchase({ product }: { product: Product }) {
       <p className="product-production-time"><strong>{PRODUCTION_NOTICE_TITLE}</strong> {PRODUCTION_NOTICE}</p>
       <p className="figure-display-notice">Please note: Figures shown in the photos are for display purposes only and are not included.</p>
       {product.keyringIncluded ? <p>A complimentary keyring loop is included with each charm.</p> : null}
+      {variant && isVariantPurchasable(product, variant) ? <OrderForm product={product} selectedVariant={variant} paypalEnvironment="live" /> : null}
       <ProductInquiry product={product} variant={variant} />
     </div>
   </section>;

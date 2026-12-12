@@ -7,6 +7,13 @@ test('eight cards, BEST links and all product routes load their real images with
  const urls=await page.locator('.home-section .product-card').evaluateAll(a=>a.map(x=>x.getAttribute('href')));
  for(const url of urls){await page.goto(url);await expect(page.locator('h1')).toBeVisible();await expect(page.locator('.figure-display-notice')).toContainText('not included');await page.locator('.detail-main-image').evaluate(img=>img.decode());expect(await page.locator('.detail-main-image').evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);}
 });
+test('eligible launch products show PayPal checkout while inquiry remains available',async({page})=>{
+ await page.goto('/products/castle-charm');await expect(page.getByRole('button',{name:'Buy with PayPal'})).toBeVisible();await expect(page.getByRole('heading',{name:'Request to Order'})).toBeVisible();
+ await page.goto('/products/demogorgon-hood');await expect(page.getByRole('button',{name:'Buy with PayPal'})).toHaveCount(0);await expect(page.getByRole('heading',{name:'Request to Order'})).toBeVisible();
+});
+test('PayPal session unavailable keeps the eligible product inquiry-only',async({page})=>{
+ await page.route('**/api/paypal/session',r=>r.fulfill({json:{available:false,environment:'sandbox'}}));await page.goto('/products/castle-charm');await expect(page.getByRole('button',{name:'Buy with PayPal'})).toHaveCount(0);await expect(page.getByRole('heading',{name:'Request to Order'})).toBeVisible();
+});
 test('unlaunched Figure Types remain inquiry-only while real images and prices display correctly',async({page})=>{
  await page.goto('/products/demogorgon-hood');
  const srcs=[];
@@ -42,7 +49,7 @@ test('all old order routes are absent from the public purchase flow; Create is h
 });
 test('inquiry prepares product, SKU, quantity, destination, email and notes without submitting to the site',async({page})=>{
  await page.goto('/products/castle-charm');
- await page.getByLabel('Quantity').selectOption('2');
+ await page.locator('.inquiry-panel').getByLabel('Quantity').selectOption('2');
  await page.getByLabel('Country or region').fill('Japan');
  await page.getByLabel('Your email').fill('buyer@example.com');
  await page.getByLabel('Notes (optional)').fill('Please confirm shipping.');
