@@ -26,6 +26,27 @@ export function paymentAvailability() {
   try { if (process.env.PAYMENT_CREATE_ENABLED !== "true") return { available: false, environment: "sandbox" as const }; const { gateway } = paymentRuntime(); return { available: true, environment: gateway.environment }; }
   catch { return { available: false, environment: "sandbox" as const }; }
 }
+export type PaymentAvailabilityDiagnosticCategory = "CREATE_DISABLED" | "LIVE_APPROVAL_BLOCKED" | "PAYPAL_CONFIG_MISSING" | "SUPABASE_CONFIG_MISSING" | "CONFIG_VALIDATION_FAILED" | "RUNTIME_INIT_FAILED";
+export function paymentAvailabilityDiagnostic() {
+  if (process.env.PAYMENT_CREATE_ENABLED !== "true") return { available: false, environment: "sandbox" as const, category: "CREATE_DISABLED" as const };
+  try {
+    const { gateway } = paymentRuntime();
+    return { available: true, environment: gateway.environment, category: null };
+  } catch (error) {
+    const code = error instanceof PaymentError ? error.code : null;
+    if (code === "PAYMENT_CONFIGURATION_INCOMPLETE" && (process.env.PAYMENT_MODE === "live" || process.env.PAYMENT_MODE === "sandbox")) {
+      const prefix = process.env.PAYMENT_MODE === "live" ? "PAYPAL_" : "PAYMENTS_SANDBOX_";
+      const paypalFields = ["CLIENT_ID", "CLIENT_SECRET", "MERCHANT_ID", "WEBHOOK_ID"];
+      if (paypalFields.some((field) => !process.env[prefix + field]?.trim())) return { available: false, environment: "sandbox" as const, category: "PAYPAL_CONFIG_MISSING" as const };
+    }
+    const category: PaymentAvailabilityDiagnosticCategory = code === "LIVE_RELEASE_NOT_APPROVED" ? "LIVE_APPROVAL_BLOCKED"
+      : code === "ISOLATED_DATABASE_NOT_CONFIGURED" ? "SUPABASE_CONFIG_MISSING"
+      : code === "PAYMENT_CONFIGURATION_INCOMPLETE" ? "CONFIG_VALIDATION_FAILED"
+      : code === "ORDERING_NOT_OPEN" || code === "PREVIEW_REQUIRES_SANDBOX" ? "CONFIG_VALIDATION_FAILED"
+      : "RUNTIME_INIT_FAILED";
+    return { available: false, environment: "sandbox" as const, category };
+  }
+}
 export function paymentRuntime() {
   const config = paymentConfig();
   let store;
