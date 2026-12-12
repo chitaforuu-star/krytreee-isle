@@ -179,7 +179,7 @@ export const products: Product[] = ([
     "name": "Mini Aquarium Charm",
     "category": "Miniature Accessories",
     "categorySlug": "miniature-accessories",
-    "price": 34.90,
+    "price": 36.90,
     "currency": "USD",
     "shipping": 12.99,
     "images": [
@@ -215,7 +215,7 @@ export const products: Product[] = ([
         "productId": "fish-tank-charm",
         "sku": "KRY-MAC",
         "label": "Mini Aquarium Charm",
-        "price": 34.90,
+        "price": 36.90,
         "shipping": 12.99,
         "status": "available",
         "checkoutEnabled": true,
