@@ -144,12 +144,13 @@ export const products: Product[] = ([
     "productionTime": "7 Business Days",
     "active": true,
     "checkoutEnabled": true,
+    "variantOption": "Size",
     "variants": [
       {
         "id": "castle-charm-default",
         "productId": "castle-charm",
         "sku": "KRY-GCC",
-        "label": "Gothic Castle Chapel",
+        "label": "Small",
         "price": 33.90,
         "shipping": 12.99,
         "status": "available",
@@ -165,6 +166,27 @@ export const products: Product[] = ([
           "/products/v2/chapel-8.jpg",
           "/products/v2/chapel-9.jpg",
           "/products/v2/chapel-10.jpg"
+        ],
+        "imageStatus": "matched",
+        "compatibility": "baby-size"
+      },
+      {
+        "id": "castle-charm-large",
+        "productId": "castle-charm",
+        "sku": "KRY-GCC-LARGE",
+        "label": "Large",
+        "price": 36.90,
+        "shipping": 12.99,
+        "status": "available",
+        "checkoutEnabled": true,
+        "images": [
+          "/products/v2/chapel-large-1.jpg",
+          "/products/v2/chapel-large-2.jpg",
+          "/products/v2/chapel-large-3.jpg",
+          "/products/v2/chapel-large-4.jpg",
+          "/products/v2/chapel-large-5.jpg",
+          "/products/v2/chapel-large-6.jpg",
+          "/products/v2/chapel-large-7.png"
         ],
         "imageStatus": "matched",
         "compatibility": "baby-size"

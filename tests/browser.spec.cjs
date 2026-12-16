@@ -1,6 +1,18 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- Playwright uses Node's test fixture loader. */
 const {test,expect}=require('@playwright/test');
 const appOrigin=new URL(process.env.PLAYWRIGHT_BASE_URL??'http://127.0.0.1:3001').origin;
+test('Castle sizes keep independent galleries, prices and SKUs',async({page})=>{
+ await page.goto('/products/castle-charm');
+ for(const [label,sku,price,count,photo] of [['Small','KRY-GCC','USD 33.90',10,'chapel-'],['Large','KRY-GCC-LARGE','USD 36.90',7,'chapel-large-']]){
+  await page.getByRole('radio',{name:new RegExp(label)}).check();
+  await expect(page.locator('.variant-sku')).toContainText(sku);
+  await expect(page.locator('.product-price')).toHaveText(price);
+  await expect(page.locator('.detail-thumbnails button')).toHaveCount(count);
+  await page.getByRole('button',{name:`Show image ${count}`,exact:true}).click();
+  await expect(page.locator('.detail-main-image')).toHaveAttribute('src',new RegExp(photo));
+  await expect(page.getByRole('button',{name:'Buy with PayPal'})).toBeVisible();
+ }
+});
 test.beforeEach(async({page})=>{await page.route('**/api/paypal/session',r=>r.fulfill({json:{available:true,environment:'sandbox'}}));await page.route('https://**.paypal.com/**',r=>r.abort());});
 test('eight cards, BEST links and all product routes load their real images without horizontal overflow',async({page})=>{
  await page.goto('/');await expect(page.locator('.home-section .product-card')).toHaveCount(8);await expect(page.locator('.store-section').filter({hasText:'BEST PICKS'}).locator('.product-card')).toHaveCount(3);
